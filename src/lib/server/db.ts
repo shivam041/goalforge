@@ -190,9 +190,23 @@ function seed(d: Database.Database) {
 			'career', 'active', 0, 0, 12, 'months',
 			'2027-12-31', '2027-01-01', now, now, null
 		);
-		for (let m = 1; m <= 12; m++) {
-			insMs.run(uid(), g3, `Month ${m} — one build shipped, one skill learned`, 0, `2027-${String(m).padStart(2, '0')}-28`, null, m - 1);
-		}
+		const monthPicks = [
+			'New-Year habit-tracker app: learn Rust',
+			"Valentine's e-card generator: learn SVG animation",
+			'Spring garden planner web app: learn GraphQL',
+			"April Fool's interactive prank game: learn Unity basics",
+			'Personal finance dashboard: learn Python data-visualization',
+			'Summer travel photo gallery: learn Next.js image optimization',
+			'Half-marathon training log mobile app: learn Flutter',
+			'Outdoor adventure AR experience: learn ARCore',
+			'Open-source contribution tracker: learn GitHub Actions',
+			'Hacktoberfest contribution bundle: learn Go',
+			'Thanksgiving recipe API: learn PostgreSQL',
+			'Advent of Code leaderboard site: learn Docker'
+		];
+		monthPicks.forEach((pick, i) => {
+			insMs.run(uid(), g3, `Month ${i + 1} — ${pick}`, 0, `2027-${String(i + 1).padStart(2, '0')}-28`, null, i);
+		});
 		[['Choose the month-1 skill', '2026-12-05'], ['Scope the month-1 project', '2026-12-08']]
 			.forEach((a) => insAct.run(uid(), g3, a[0], 0, a[1], now));
 		insStrike.run(uid(), g3, 0, 'opening reading', now);
