@@ -6,8 +6,9 @@ node_modules
 .netlify
 .wrangler
 .cloudflare
-/.svelte-kit
-/build
+.svelte-kit
+build
+dist
 
 # OS
 .DS_Store
@@ -18,6 +19,10 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+
+# Logs
+*.log
+npm-debug.log*
 
 # Vite
 vite.config.js.timestamp-*
