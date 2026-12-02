@@ -135,7 +135,7 @@
 			disabled:opacity-40 disabled:cursor-not-allowed active:translate-y-px;
 	}
 	.btn-torch {
-		@apply btn bg-torch-500 text-paper hover:bg-torch-400;
+		@apply btn bg-torch-600 text-paper hover:bg-torch-500;
 		box-shadow:
 			0 0 0 1px rgba(255, 255, 255, 0.35) inset,
 			0 4px 14px rgba(58, 125, 227, 0.32);
