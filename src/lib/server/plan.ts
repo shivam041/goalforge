@@ -5,7 +5,7 @@
  * instead: weekly strike readings until the metal is readable.
  */
 import { z } from 'zod';
-import { addAction, addMilestone, getGoal, listGoals } from './goals.ts';
+import { addAction, addMilestone, deleteOpenMilestones, getGoal, listGoals } from './goals.ts';
 import { reservoirChat, type ChatMsg } from './reservoir.ts';
 import { stamp } from './db.ts';
 import type { GoalDetail } from '#lib/forge/types.ts';
@@ -94,6 +94,67 @@ Never restate or re-date an item already listed below.`
 	if (created.actions > 0) stamp('plan', 'The ledger laid down weekly readings', `Reservoir dark — schedule on ${g.title}`, g.id);
 	return { source: 'ledger', ...created };
 }
+
+const yearPlanSchema = z.object({
+	milestones: z.array(itemSchema).max(12).default([])
+});
+
+/**
+ * The smith's year plan — names the actual projects and skills for a
+ * monthly-cadence workpiece (or checkpoints for any other goal), weighted:
+ * genuinely interesting > popular/seasonal in that month > the owner's taste
+ * (read from the other workpieces on the rack). Struck milestones are kept;
+ * only open ones are re-laid. Returns 'ledger' without changes when the
+ * reservoir is dark — taste picks are not fabricated.
+ */
+export async function forgeYearPlan(goalId: string): Promise<{ source: 'smith' | 'ledger'; milestones: number }> {
+	const g = getGoal(goalId);
+	if (!g) return { source: 'ledger', milestones: 0 };
+
+	const others = listGoals()
+		.filter((o) => o.id !== g.id && o.status !== 'completed')
+		.map((o) => `${o.title} — ${o.description}`)
+		.join('\n');
+	const doneMonths = g.milestones.filter((m) => m.completed).length;
+	const dueMonth = (g.dueDate || iso(Date.now() + 364 * DAY)).slice(0, 7);
+	const startMonth = g.startDate.slice(0, 7);
+
+	try {
+		const messages: ChatMsg[] = [
+			{
+				role: 'system',
+				content: `You are the Smith of GoalForge, laying down the year's hammer falls for one workpiece.
+Return ONLY json: {"milestones":[{"title","date"}]}.
+Rules: one entry per month from ${startMonth} through ${dueMonth} inclusive; date is the 28th of that month, YYYY-MM-DD.
+${doneMonths} months are already struck — name entries for the remaining months only, continuing the count.
+For a monthly build+learn goal each title names a concrete project and a concrete skill:
+"Month N (Mon) — <project>: learn <skill>".
+Weight the picks: most of all make them genuinely interesting to build; then what is popular or seasonal
+that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January);
+lastly, loosely, what suits the owner given the other workpieces on the rack — do not force the fit.
+For any other goal, each title is a real checkpoint that month.`
+			},
+			{
+				role: 'user',
+				content: `Today is ${iso(Date.now())}.\n${brief(g)}\n\nOther workpieces on the rack:\n${others || 'none'}`
+			}
+		];
+		const raw = await reservoirChat(messages, { maxTokens: 1500, json: true, temperature: 0.6 });
+		const plan = yearPlanSchema.parse(JSON.parse(raw));
+		const from = Date.now();
+		const to = g.dueDate ? parseDateEnd(g.dueDate) : Date.now() + 366 * DAY;
+		const picked = plan.milestones.filter((m) => inWindow(m.date, from - 31 * DAY, to) && dedupe(g, m.title));
+		if (picked.length === 0) return { source: 'ledger', milestones: 0 };
+		deleteOpenMilestones(g.id);
+		picked.forEach((m) => addMilestone(g.id, m.title, m.date, 'smith'));
+		stamp('plan', `The smith re-laid ${picked.length} hammer falls`, `Year plan on ${g.title}`, g.id);
+		return { source: 'smith', milestones: picked.length };
+	} catch {
+		return { source: 'ledger', milestones: 0 };
+	}
+}
+
+const parseDateEnd = (d: string): number => new Date(`${d}T12:00:00.000Z`).getTime();
 
 export async function forgeMonthPlan(): Promise<{ source: 'smith' | 'ledger'; actions: number; milestones: number }> {
 	let total = { actions: 0, milestones: 0 };

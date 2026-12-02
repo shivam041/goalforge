@@ -11,6 +11,7 @@ import {
 	updateGoal
 } from '#lib/server/goals.ts';
 import { fields, goalFormSchema, lineItemSchema, strikeSchema } from '#lib/server/forms.ts';
+import { forgeYearPlan } from '#lib/server/plan.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -62,5 +63,8 @@ export const actions: Actions = {
 		const parsed = lineItemSchema.safeParse(fields(form, ['title', 'date']));
 		if (!parsed.success) return fail(400, { actError: parsed.error.issues[0]?.message || 'Bad input' });
 		addAction(params.id, parsed.data.title, parsed.data.date);
+	},
+	planYear: async ({ params }) => {
+		return { yearPlan: await forgeYearPlan(params.id) };
 	}
 };

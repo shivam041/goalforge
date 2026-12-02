@@ -231,6 +231,13 @@ export function addMilestone(goalId: string, title: string, targetDate: string |
 	db().prepare('UPDATE goals SET updated_at=? WHERE id=?').run(nowIso(), goalId);
 }
 
+/** Removes unstruck hammer falls — used when the smith re-lays the schedule. */
+export function deleteOpenMilestones(goalId: string): number {
+	const changes = db().prepare('DELETE FROM milestones WHERE goal_id=? AND completed=0').run(goalId).changes;
+	db().prepare('UPDATE goals SET updated_at=? WHERE id=?').run(nowIso(), goalId);
+	return changes;
+}
+
 export function toggleAction(id: string): void {
 	db().prepare('UPDATE actions SET completed = NOT completed WHERE id = ?').run(id);
 	const a = db().prepare('SELECT goal_id FROM actions WHERE id=?').get(id) as Row | undefined;

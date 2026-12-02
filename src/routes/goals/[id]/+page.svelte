@@ -16,6 +16,7 @@
 	let showEdit = $state(false);
 	let showAIChat = $state(false);
 	let showMelt = $state(false);
+	let planning = $state(false);
 	let strikeValue = $state('');
 	let strikeNote = $state('');
 	let chatInput = $state('');
@@ -132,8 +133,18 @@
 				</Button>
 			{/if}
 			<Button variant="plate" size="sm" onclick={() => (showAIChat = true)}>Consult the smith</Button>
+			{#if goal.status !== 'completed'}
+				<form method="POST" action="?/planYear" use:enhance={() => async ({ update }) => { planning = true; await update(); planning = false; }}>
+					<Button variant="plate" size="sm" type="submit" disabled={planning}>{planning ? 'Planning…' : 'Plan the year'}</Button>
+				</form>
+			{/if}
 			<Button variant="ghost" size="sm" onclick={() => (showEdit = true)}>Edit workpiece</Button>
 			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-ember" onclick={() => (showMelt = true)}>Melt down</Button>
+			{#if form?.yearPlan}
+				<p class="stamp w-full lg:text-right {form.yearPlan.milestones > 0 ? 'text-torch-600' : 'text-ash'}">
+					{form.yearPlan.milestones > 0 ? `${form.yearPlan.milestones} hammer falls re-laid` : 'the reservoir is dark — the smith could not plan'}
+				</p>
+			{/if}
 		</div>
 	</div>
 
