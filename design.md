@@ -21,10 +21,17 @@ reserved for floating chrome (rail, dock, modal, the kiln porthole).
 
 ## Colour
 
-Ground `#0a0d13` (iron), ink `#e8eaf0`, smoke `#8b94a7`, ash `#5b6474`.
-Torch blue `#4f8ef7` is the accent. Heat (`#e8c56a` straw → `#ff7a29` ember →
-`#ffe9c4` whitehot) is **functional**: it encodes temperature/progress only.
-Quench `#4c7dd9` marks cooled/completed states.
+Ground `#f4f2ec` (warm paper), ink `#16130c`, smoke `#5f594c`, ash `#9b9482`.
+Panels are white glass (`rgba(255,255,255,.5–.7)` + blur) — never opaque slabs.
+Torch blue `#3a7de3` is the accent. Heat (`#d3ac4e` straw → `#f06423` ember →
+`#ffedd6` whitehot) is **functional**: it encodes temperature/progress only.
+Quench `#3d6cc4` marks cooled/completed states. The kiln interior is the single
+dark element — a window you peer into.
+
+## Accuracy
+
+No fabricated precision: pace claims require ≥2 real strikes; the seed carries
+one "opening reading" per goal. Tilde/math glyphs never render as minus signs.
 
 ## Type
 

@@ -1,18 +1,18 @@
 {
-	"name": "GoalForge",
-	"colors": {
-		"bg": "#0a0d13",
-		"surface": "#141a24",
-		"ink": "#e8eaf0",
-		"muted": "#8b94a7",
-		"primary": "#4f8ef7",
-		"onPrimary": "#07090d",
-		"accent": "#ff7a29"
-	},
-	"fonts": {
-		"display": "Changa",
-		"text": "Public Sans"
-	},
-	"radius": "4px",
-	"icons": "lucide"
+  "name": "GoalForge",
+  "colors": {
+    "bg": "#f4f2ec",
+    "surface": "#ffffff",
+    "ink": "#16130c",
+    "muted": "#5f594c",
+    "primary": "#3a7de3",
+    "onPrimary": "#f4f2ec",
+    "accent": "#f06423"
+  },
+  "fonts": {
+    "display": "Instrument Sans",
+    "text": "Instrument Sans"
+  },
+  "radius": "4px",
+  "icons": "lucide"
 }

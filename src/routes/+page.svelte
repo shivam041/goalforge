@@ -37,14 +37,14 @@
 			<Crucible {heat} class="w-full" />
 			<div class="absolute bottom-7 left-1/2 -translate-x-1/2 text-center">
 				<div class="stamp">crucible</div>
-				<div class="font-display font-bold text-3xl text-heat-amber text-glow-heat mono-num"><span use:countup={heat}>0</span>°</div>
+				<div class="font-display font-bold text-3xl text-heat-ember text-glow-heat mono-num"><span use:countup={heat}>0</span>°</div>
 			</div>
 		</div>
 
 		<div class="relative z-10 sm:w-[62%]">
 			<h1 class="display-hero">
 				<span class="block font-extralight text-smoke/90">Still</span>
-				<span class="block text-heat-amber text-glow-heat">forging,</span>
+				<span class="block text-heat-ember text-glow-heat">forging,</span>
 				<span class="block font-medium text-ink">Shivam.</span>
 			</h1>
 			<p class="mt-6 text-smoke max-w-[34ch] text-base leading-relaxed">
@@ -63,9 +63,9 @@
 	</section>
 
 	<!-- Spec ledger -->
-	<section class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-white/[0.08] mb-16">
+	<section class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-ink/[0.08] mb-16">
 		{#each stats as s, i}
-			<div class="spec {i > 0 ? 'md:border-l md:border-white/[0.08] md:pl-6' : ''} ignite-item" style="--ignite-delay: {0.05 + i * 0.06}s">
+			<div class="spec {i > 0 ? 'md:border-l md:border-ink/[0.08] md:pl-6' : ''} ignite-item" style="--ignite-delay: {0.05 + i * 0.06}s">
 				<span class="datum-label">{s.label}</span>
 				<span class="spec-num"><span use:countup={s.value}>0</span>{s.suffix ?? ''}</span>
 			</div>
@@ -113,8 +113,8 @@
 				<Button variant="plate" size="sm" class="w-full" href={firstLive ? `/goals/${firstLive.id}` : '/goals'}>log a strike</Button>
 			</div>
 			<div class="mt-6 space-y-2.5 pl-1">
-				<div class="flex items-center justify-between datum-label"><span>forge</span><span class="text-heat-amber flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-heat-ember animate-heat-pulse"></span>lit</span></div>
-				<div class="flex items-center justify-between datum-label"><span>anvil</span><span class="text-torch-300">ready</span></div>
+				<div class="flex items-center justify-between datum-label"><span>forge</span><span class="text-heat-ember flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-heat-ember animate-heat-pulse"></span>lit</span></div>
+				<div class="flex items-center justify-between datum-label"><span>anvil</span><span class="text-torch-600">ready</span></div>
 				<div class="flex items-center justify-between datum-label"><span>last quench</span><span>{data.stats.lastQuench ? new Date(data.stats.lastQuench).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'never'}</span></div>
 				<div class="flex items-center justify-between datum-label"><span>stock on rack</span><span>{data.stats.active + data.stats.completed}</span></div>
 			</div>

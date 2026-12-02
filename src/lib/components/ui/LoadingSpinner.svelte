@@ -10,7 +10,7 @@
 
 <div class="flex items-center gap-3" role="status" aria-live="polite">
 	<div class="{s} relative">
-		<div class="absolute inset-0 rounded-full border-2 border-iron-600"></div>
+		<div class="absolute inset-0 rounded-full border-2 border-iron-300"></div>
 		<div
 			class="absolute inset-0 rounded-full border-2 border-transparent border-t-heat-ember animate-spin"
 			style="animation-duration: 0.8s"

@@ -16,14 +16,14 @@
 <!-- Left forge rail (desktop) -->
 <aside
 	class="hidden md:flex fixed left-0 inset-y-0 w-[76px] z-50 flex-col items-center py-5
-		bg-iron-950/45 backdrop-blur-2xl border-r border-white/[0.08]"
+		bg-paper/75 backdrop-blur-2xl border-r border-ink/[0.08]"
 >
 	<a href="/" class="group flex flex-col items-center gap-1.5 mb-8" aria-label="GoalForge home">
 		<div
 			class="w-11 h-11 plate flex items-center justify-center relative overflow-visible
 				group-hover:border-heat-ember/60 transition-colors"
 		>
-			<svg viewBox="0 0 24 24" class="w-6 h-6 text-heat-amber transition-all duration-200 group-hover:text-heat-whitehot group-hover:drop-shadow-[0_0_8px_rgba(255,182,92,0.8)]" fill="currentColor">
+			<svg viewBox="0 0 24 24" class="w-6 h-6 text-heat-ember transition-all duration-200 group-hover:text-heat-amber group-hover:drop-shadow-[0_0_8px_rgba(240,100,35,0.45)]" fill="currentColor">
 				<path d="M13.5 0.5c.5 2.5-.5 4.5-2 6.5-1.6 2.2-3.5 4-3.5 7a5.5 5.5 0 0011 0c0-1.5-.5-2.8-1-4-.3.9-1 1.5-1.5 2-.2-3-1.8-9-3-11.5zM12 23.5c-2.5 0-4.5-2-4.5-4.5 0-1.8 1-3.2 2-4.5.3 1 1 1.8 1.5 2.2.8-.6 1.3-1.7 1-3.5 1.7 1.7 3.5 3.7 3.5 5.8 0 2.5-2 4.5-3.5 4.5z" />
 			</svg>
 			<span class="absolute -right-1 -top-1 w-2 h-2 rounded-full bg-heat-ember animate-heat-pulse"></span>
@@ -38,8 +38,8 @@
 				href={item.href}
 				class="group relative w-12 h-12 rounded-md flex items-center justify-center transition-all duration-150
 					{isActive
-					? 'bg-iron-700 text-torch-300 shadow-torch'
-					: 'text-ash hover:text-ink hover:bg-iron-800'}"
+					? 'bg-ink text-paper'
+					: 'text-ash hover:text-ink hover:bg-ink/[0.05]'}"
 				aria-current={isActive ? 'page' : undefined}
 				title={item.name}
 			>
@@ -54,7 +54,7 @@
 					{item.name}
 				</span>
 				{#if isActive}
-					<span class="absolute -left-[13px] top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-torch-400 shadow-torch"></span>
+					<span class="absolute -left-[13px] top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full bg-torch-500 shadow-torch"></span>
 				{/if}
 			</a>
 		{/each}
@@ -64,7 +64,7 @@
 		<div class="relative">
 			<button
 				onclick={() => (showNotifications = !showNotifications)}
-				class="w-11 h-11 rounded-md flex items-center justify-center text-ash hover:text-ink hover:bg-iron-800 transition-all"
+				class="w-11 h-11 rounded-md flex items-center justify-center text-ash hover:text-ink hover:bg-ink/[0.05] transition-all"
 				aria-label="Notifications"
 			>
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
@@ -77,13 +77,13 @@
 
 			{#if showNotifications}
 				<div class="absolute left-full bottom-0 ml-3 w-80 plate grain z-50">
-					<div class="px-4 py-3 border-b border-iron-600 flex items-center justify-between">
+					<div class="px-4 py-3 border-b border-iron-300 flex items-center justify-between">
 						<span class="stamp-torch">heat · notices</span>
 						<button class="stamp hover:text-ink" onclick={() => (showNotifications = false)}>esc</button>
 					</div>
 					<div class="max-h-80 overflow-y-auto">
 						{#each notifications as n}
-							<div class="px-4 py-3 border-b border-iron-700/60 last:border-0 {n.unread ? 'bg-torch-500/5' : ''}">
+							<div class="px-4 py-3 border-b border-iron-200/70 last:border-0 {n.unread ? 'bg-torch-500/5' : ''}">
 								<div class="flex items-start gap-2.5">
 									{#if n.unread}
 										<span class="w-1.5 h-1.5 rounded-full bg-heat-ember mt-1.5 animate-heat-pulse"></span>
@@ -108,10 +108,10 @@
 </aside>
 
 <!-- Mobile top strip -->
-<header class="md:hidden sticky top-0 z-40 bg-iron-950/45 backdrop-blur-2xl border-b border-white/[0.08]">
+<header class="md:hidden sticky top-0 z-40 bg-paper/75 backdrop-blur-2xl border-b border-ink/[0.08]">
 	<div class="flex items-center justify-between h-14 px-4">
 		<a href="/" class="flex items-center gap-2.5">
-			<svg viewBox="0 0 24 24" class="w-6 h-6 text-heat-amber" fill="currentColor">
+			<svg viewBox="0 0 24 24" class="w-6 h-6 text-heat-ember" fill="currentColor">
 				<path d="M13.5 0.5c.5 2.5-.5 4.5-2 6.5-1.6 2.2-3.5 4-3.5 7a5.5 5.5 0 0011 0c0-1.5-.5-2.8-1-4-.3.9-1 1.5-1.5 2-.2-3-1.8-9-3-11.5z" />
 			</svg>
 			<span class="font-display font-bold uppercase tracking-wide text-ink">GoalForge</span>

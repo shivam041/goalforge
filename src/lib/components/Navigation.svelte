@@ -7,7 +7,7 @@
 
 <!-- Mobile dock -->
 <nav
-	class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-iron-950/45 backdrop-blur-2xl border-t border-white/[0.08]
+	class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/75 backdrop-blur-2xl border-t border-ink/[0.08]
 		px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
 	aria-label="Primary"
 >
@@ -17,7 +17,7 @@
 			<a
 				href={item.href}
 				class="flex flex-col items-center gap-1 py-2 rounded-md transition-colors
-					{isActive ? 'text-torch-300' : 'text-ash active:text-ink'}"
+					{isActive ? 'text-torch-600' : 'text-ash active:text-ink'}"
 				aria-current={isActive ? 'page' : undefined}
 			>
 				<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
@@ -25,7 +25,7 @@
 				</svg>
 				<span class="stamp text-[9px]">{item.command}</span>
 				{#if isActive}
-					<span class="w-4 h-[3px] rounded-full bg-torch-400 shadow-torch"></span>
+					<span class="w-4 h-[3px] rounded-full bg-torch-500 shadow-torch"></span>
 				{:else}
 					<span class="w-4 h-[3px]"></span>
 				{/if}

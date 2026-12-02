@@ -223,16 +223,24 @@ export function predictions(): Prediction[] {
 }
 
 function project(g: GoalSummary): Prediction {
-	const start = new Date(g.startDate).getTime();
 	const due = g.dueDate ? new Date(g.dueDate).getTime() : null;
-	const elapsed = Math.max(1, (Date.now() - start) / DAY);
-	const rate = g.progress / elapsed; // % per day
+	// Pace is read from the strike ledger — two readings minimum before the
+	// smith calls anything. Start-date math would be fabricated precision.
+	const s = db()
+		.prepare('SELECT value, created_at FROM strikes WHERE goal_id = ? ORDER BY created_at')
+		.all(g.id) as { value: number; created_at: string }[];
+	const scale = g.target && g.target > 0 ? g.target : 100;
+	const rate =
+		s.length >= 2
+			? (((s[s.length - 1].value - s[0].value) / scale) * 100) /
+				Math.max(1, (new Date(s[s.length - 1].created_at).getTime() - new Date(s[0].created_at).getTime()) / DAY)
+			: 0;
 
-	if (!due || rate <= 0) {
+	if (!due || s.length < 2 || rate <= 0) {
 		return {
 			goalId: g.id,
 			goal: g.title,
-			prediction: g.progress === 0 ? 'No strikes yet — the bar is still raw stock' : 'No quench day set — pace unreadable',
+			prediction: s.length < 2 ? 'No pace on record — log two strikes and the smith can read the metal' : 'No quench day set — pace unreadable',
 			confidence: 55,
 			state: 'steady'
 		};
@@ -240,8 +248,7 @@ function project(g: GoalSummary): Prediction {
 
 	const projectedFinish = Date.now() + ((100 - g.progress) / rate) * DAY;
 	const slipDays = Math.round((projectedFinish - due) / DAY);
-	const strikes = db().prepare('SELECT COUNT(*) AS n FROM strikes WHERE goal_id = ?').get(g.id) as { n: number };
-	const confidence = Math.min(95, 55 + strikes.n * 5);
+	const confidence = Math.min(95, 50 + s.length * 6);
 
 	if (slipDays < -7) {
 		return { goalId: g.id, goal: g.title, prediction: `On track to quench ${Math.abs(slipDays)} days early`, confidence, state: 'ahead' };

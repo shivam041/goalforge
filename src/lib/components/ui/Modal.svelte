@@ -28,7 +28,7 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-iron-950/60 backdrop-blur-md"
+		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-iron-950/35 backdrop-blur-md"
 		transition:fade={{ duration: 160 }}
 	>
 		<button
@@ -45,7 +45,7 @@
 			transition:fly={{ y: 18, duration: 240 }}
 		>
 			{#if title}
-				<div class="flex items-center gap-3 px-5 py-3.5 border-b border-iron-600">
+				<div class="flex items-center gap-3 px-5 py-3.5 border-b border-iron-300">
 					<span class="stamp-torch">◈</span>
 					<h2 class="font-display font-semibold text-ink uppercase tracking-wide">{title}</h2>
 					<div class="flex-1"></div>

@@ -29,7 +29,10 @@
 	const maxHistory = $derived(Math.max(1, ...goal.history.map((p) => p.value)));
 	const remaining = $derived(goal.target !== null ? goal.target - goal.current : 100 - goal.progress);
 	const monthsLeft = $derived(
-		goal.dueDate ? Math.max(0, Math.round((parseDay(goal.dueDate).getTime() - Date.now()) / (86400000 * 30.4))) : null
+		goal.dueDate ? Math.round((parseDay(goal.dueDate).getTime() - Date.now()) / (86400000 * 30.4)) : null
+	);
+	const elapsedDays = $derived(
+		Math.max(1, (Date.now() - parseDay(goal.startDate).getTime()) / 86400000)
 	);
 
 	const fmt = (v: number) =>
@@ -41,15 +44,23 @@
 		if (goal.status === 'completed') {
 			out.push({ kind: 'quenched', tone: 'cool', text: 'This bar is off the anvil — the temper held. Name the next workpiece.' });
 		} else {
-			if (goal.dueDate) {
+			if (goal.dueDate && goal.history.length >= 2) {
 				const days = Math.round((parseDay(goal.dueDate).getTime() - Date.now()) / 86400000);
-				const elapsed = Math.max(1, (Date.now() - parseDay(goal.startDate).getTime()) / 86400000);
-				const pace = (goal.progress / elapsed) * days;
-				if (pace + goal.progress >= 100) {
-					out.push({ kind: 'ahead of heat', tone: 'torch', text: `At this pace the quench lands inside ${days} days — you're holding the temperature.` });
-				} else {
-					out.push({ kind: 'thin margin', tone: 'straw', text: `${days} days to quench day and the pace projects ~${Math.round(goal.progress + pace)}°. The fire needs more swings.` });
+				const first = goal.history[0];
+				const last = goal.history[goal.history.length - 1];
+				if (first && last && goal.target) {
+					const ratePerDay = ((last.value - first.value) / goal.target) * 100 / Math.max(1, elapsedDays);
+					if (ratePerDay > 0) {
+						const projected = goal.progress + ratePerDay * days;
+						if (projected >= 100) {
+							out.push({ kind: 'ahead of heat', tone: 'torch', text: `At the logged pace the quench lands inside ${days} days — you're holding the temperature.` });
+						} else {
+							out.push({ kind: 'thin margin', tone: 'straw', text: `${days} days to quench day and the logged pace projects ~${Math.round(projected)}°. The fire needs more swings.` });
+						}
+					}
 				}
+			} else if (goal.dueDate && goal.history.length < 2) {
+				out.push({ kind: 'unread metal', tone: 'cool', text: 'One strike on record — the smith needs a second reading before calling the pace.' });
 			}
 			if (next) {
 				out.push({ kind: 'next hammer fall', tone: 'cool', text: `"${next.title}"${next.targetDate ? ` — due ${next.targetDate}` : ''} is the next strike due.` });
@@ -104,12 +115,12 @@
 			<div class="flex flex-wrap gap-x-8 gap-y-2 mt-6 datum-label">
 				<span>first heat {fmtDay(goal.startDate)}</span>
 				{#if goal.dueDate}
-					<span class="text-heat-amber">quench by {fmtDay(goal.dueDate)}</span>
+					<span class="text-heat-ember">quench by {fmtDay(goal.dueDate)}</span>
 				{/if}
 				{#if goal.status === 'paused'}
 					<span class="text-quench">out of the fire</span>
 				{:else if goal.status === 'completed'}
-					<span class="text-torch-300">quenched</span>
+					<span class="text-torch-600">quenched</span>
 				{/if}
 			</div>
 		</div>
@@ -122,7 +133,7 @@
 			{/if}
 			<Button variant="plate" size="sm" onclick={() => (showAIChat = true)}>Consult the smith</Button>
 			<Button variant="ghost" size="sm" onclick={() => (showEdit = true)}>Edit workpiece</Button>
-			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-amber" onclick={() => (showMelt = true)}>Melt down</Button>
+			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-ember" onclick={() => (showMelt = true)}>Melt down</Button>
 		</div>
 	</div>
 
@@ -141,13 +152,13 @@
 			</div>
 			<div>
 				<p class="datum-label mb-2">temperature</p>
-				<p class="font-display font-bold text-2xl sm:text-4xl text-heat-amber text-glow-heat mono-num"><span use:countup={goal.progress}>0</span>°</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-heat-ember text-glow-heat mono-num"><span use:countup={goal.progress}>0</span>°</p>
 				<div class="mt-4"><ProgressBar value={goal.progress} size="lg" /></div>
 			</div>
 			<div class="col-span-2 sm:col-span-1">
 				<p class="datum-label mb-2">still to forge</p>
-				<p class="font-display font-bold text-2xl sm:text-4xl text-torch-300 mono-num">{goal.target !== null ? fmt(remaining) : `${remaining}°`}</p>
-				<p class="datum-label mt-1.5">{monthsLeft !== null ? `~${monthsLeft} months of heat left` : 'no quench day set'}</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-torch-600 mono-num">{goal.target !== null ? fmt(remaining) : `${remaining}°`}</p>
+				<p class="datum-label mt-1.5">{monthsLeft === null ? 'no quench day set' : monthsLeft < 0 ? 'past quench day' : monthsLeft === 0 ? 'quench day imminent' : `${monthsLeft} months of heat left`}</p>
 			</div>
 		</div>
 	</div>
@@ -162,7 +173,7 @@
 				{#if goal.history.length === 0}
 					<p class="text-sm text-smoke">No strikes on record — the first blow lands on the chart here.</p>
 				{:else}
-					<div class="h-52 border-b border-white/[0.08]">
+					<div class="h-52 border-b border-ink/[0.08]">
 						<div class="flex items-end justify-between h-full gap-2 sm:gap-4">
 							{#each goal.history as point}
 								<div class="flex-1 flex flex-col items-center gap-2.5 h-full justify-end">
@@ -190,15 +201,15 @@
 					<span class="datum-label"><strong>02</strong> · hammer falls — {goal.milestones.filter((m) => m.completed).length} struck</span>
 				</div>
 				<div class="relative pl-8">
-					<div class="absolute left-[7px] top-3 bottom-3 w-px bg-white/[0.1]"></div>
+					<div class="absolute left-[7px] top-3 bottom-3 w-px bg-ink/[0.08]"></div>
 					<div>
 						{#each goal.milestones as m (m.id)}
-							<div class="relative flex items-baseline gap-4 py-4 border-b border-white/[0.06]">
+							<div class="relative flex items-baseline gap-4 py-4 border-b border-ink/[0.06]">
 								<form method="POST" action="?/toggleMilestone" use:enhance class="absolute -left-8 top-[1.35rem]">
 									<input type="hidden" name="id" value={m.id} />
 									<button type="submit" aria-label={m.completed ? `Unstrike ${m.title}` : `Strike ${m.title}`}
 										class="w-[15px] h-[15px] rounded-full flex items-center justify-center cursor-pointer transition-colors
-										{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-iron-800 border border-iron-500 hover:border-heat-ember'}">
+										{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-white/60 border border-iron-300 hover:border-heat-ember'}">
 										{#if m.completed}
 											<svg class="w-2 h-2 text-iron-950" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
 										{/if}
@@ -212,8 +223,8 @@
 							</div>
 						{/each}
 						<form method="POST" action="?/addMilestone" use:enhance class="relative flex items-baseline gap-3 py-4">
-							<input name="title" required placeholder="+ next hammer fall" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-body" />
-							<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
+							<input name="title" required placeholder="+ next hammer fall" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-300 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-sans" />
+							<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-300 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
 							<Button variant="ghost" size="sm" type="submit" strike={false}>add</Button>
 						</form>
 						{#if form?.msError}<p class="text-sm text-heat-ember mt-2">{form.msError}</p>{/if}
@@ -230,9 +241,9 @@
 					{#each goal.actions as item (item.id)}
 						<form method="POST" action="?/toggleAction" use:enhance>
 							<input type="hidden" name="id" value={item.id} />
-							<label class="flex items-baseline gap-4 py-3.5 border-b border-white/[0.06] cursor-pointer group">
-								<input type="checkbox" checked={item.completed} onchange={(e) => e.currentTarget.closest('form')?.requestSubmit()} class="w-4 h-4 translate-y-0.5 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
-								<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-amber transition-colors">{item.title}</p>
+							<label class="flex items-baseline gap-4 py-3.5 border-b border-ink/[0.06] cursor-pointer group">
+								<input type="checkbox" checked={item.completed} onchange={(e) => e.currentTarget.closest('form')?.requestSubmit()} class="w-4 h-4 translate-y-0.5 rounded border-iron-300 bg-white accent-torch-500 cursor-pointer" />
+								<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-ember transition-colors">{item.title}</p>
 								{#if item.dueDate}
 									<span class="datum-label ml-auto shrink-0">due {fmtDay(item.dueDate, { month: 'short', day: 'numeric' })}</span>
 								{/if}
@@ -240,8 +251,8 @@
 						</form>
 					{/each}
 					<form method="POST" action="?/addAction" use:enhance class="flex items-baseline gap-3 py-3.5">
-						<input name="title" required placeholder="+ work to do" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-body" />
-						<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
+						<input name="title" required placeholder="+ work to do" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-300 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-sans" />
+						<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-300 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
 						<Button variant="ghost" size="sm" type="submit" strike={false}>add</Button>
 					</form>
 					{#if form?.actError}<p class="text-sm text-heat-ember mt-2">{form.actError}</p>{/if}
@@ -274,7 +285,7 @@
 				{:else}
 					<div class="space-y-3">
 						{#each chatMessages.slice(-3) as c (c.createdAt + c.message.slice(0, 12))}
-							<div class="text-sm leading-relaxed {c.role === 'assistant' ? 'text-ink/80' : 'text-torch-200/90 pl-4 border-l border-torch-400/40'}">
+							<div class="text-sm leading-relaxed {c.role === 'assistant' ? 'text-ink/80' : 'text-torch-700/90 pl-4 border-l border-torch-400/40'}">
 								{c.message}
 							</div>
 						{/each}
@@ -388,7 +399,7 @@
 			{#each chatMessages as c, i (i)}
 				<div class="flex {c.role === 'assistant' ? 'justify-start' : 'justify-end'}">
 					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm leading-relaxed
-						{c.role === 'assistant' ? 'bg-white/[0.06] text-ink' : 'bg-torch-500/15 text-torch-200'}">
+						{c.role === 'assistant' ? 'bg-ink/[0.05] text-ink' : 'bg-torch-500/15 text-torch-700'}">
 						{c.message}
 						<p class="datum-label mt-1.5">{new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
 					</div>
@@ -396,7 +407,7 @@
 			{/each}
 			{#if chatSending}
 				<div class="flex justify-start">
-					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm bg-white/[0.06] text-smoke italic">The smith is reading the metal…</div>
+					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm bg-ink/[0.05] text-smoke italic">The smith is reading the metal…</div>
 				</div>
 			{/if}
 		</div>

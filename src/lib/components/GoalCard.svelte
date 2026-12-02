@@ -57,13 +57,13 @@
 >
 	<div class="flex items-baseline gap-4 min-w-0">
 		<span class="datum-label shrink-0">№{String(index + 1).padStart(2, '0')}</span>
-		<h3 class="font-display font-semibold text-xl sm:text-2xl text-ink leading-tight md:truncate group-hover:text-heat-amber transition-colors duration-300">
+		<h3 class="font-display font-semibold text-xl sm:text-2xl text-ink leading-tight md:truncate group-hover:text-heat-ember transition-colors duration-300">
 			{goal.title}
 		</h3>
 		<span class="datum-label hidden md:inline shrink-0">{goal.category} · {state}</span>
 		<span
 			class="ml-auto shrink-0 font-display font-bold mono-num leading-none
-				{hot ? 'text-heat-amber text-glow-heat' : 'text-torch-300'}"
+				{hot ? 'text-heat-ember text-glow-heat' : 'text-torch-600'}"
 			style="font-size: clamp(2rem, 4vw, 3rem)"
 		>
 			<span use:countup={Math.round(goal.progress)}>0</span>°

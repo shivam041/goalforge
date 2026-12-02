@@ -161,9 +161,7 @@ function seed(d: Database.Database) {
 		 ['Increase savings to $450/month', 0, '2026-12-15'],
 		 ['Review progress and adjust if needed', 0, '2027-01-01']
 		].forEach((a) => insAct.run(uid(), g1, a[0], a[1], a[2], t('2026-06-01')));
-		[[800, '2026-06-15'], [1600, '2026-07-15'], [2500, '2026-08-01'], [3300, '2026-09-15'],
-		 [5000, '2026-10-01'], [6200, '2026-11-10'], [7500, '2026-11-30']
-		].forEach((s) => insStrike.run(uid(), g1, s[0], '', t(s[1] as string)));
+		insStrike.run(uid(), g1, 7500, 'opening reading', t('2026-11-30'));
 		stamp('goal-created', 'Emergency fund entered the fire', 'Started the journey to financial security', g1, t('2026-06-01'));
 		stamp('milestone', 'First savings strike', 'Saved the first $2,500', g1, t('2026-08-01'));
 		stamp('progress', 'Savings strike', 'Reached 75% of the emergency fund', g1, t('2026-11-30'));
@@ -183,8 +181,7 @@ function seed(d: Database.Database) {
 		[['Buy proper running shoes', 1, '2026-08-20'],
 		 ['Follow the weekly plan — 4 runs', 0, '2026-12-07']
 		].forEach((a) => insAct.run(uid(), g2, a[0], a[1], a[2], t('2026-08-15')));
-		[[10, '2026-08-30'], [20, '2026-09-30'], [32, '2026-10-31'], [45, '2026-11-29']
-		].forEach((s) => insStrike.run(uid(), g2, s[0], '', t(s[1] as string)));
+		insStrike.run(uid(), g2, 45, 'opening reading', t('2026-11-29'));
 		stamp('goal-created', 'Marathon heat ignited', 'Sub-4-hour target set', g2, t('2026-08-15'));
 
 		// Goal 3 — Spanish (going cold)
@@ -199,8 +196,7 @@ function seed(d: Database.Database) {
 		].forEach((m, i) => insMs.run(uid(), g3, m[0], m[1], m[2], m[3], i));
 		[['Daily 15-minute practice block', 0, '2026-12-06']
 		].forEach((a) => insAct.run(uid(), g3, a[0], a[1], a[2], t('2026-07-01')));
-		[[12, '2026-07-20'], [22, '2026-09-01'], [30, '2026-11-25']
-		].forEach((s) => insStrike.run(uid(), g3, s[0], '', t(s[1] as string)));
+		insStrike.run(uid(), g3, 30, 'opening reading', t('2026-11-25'));
 		stamp('goal-created', 'Spanish entered the fire', 'Conversational fluency target', g3, t('2026-07-01'));
 
 		// Goal 4 — Side Project
@@ -213,8 +209,7 @@ function seed(d: Database.Database) {
 		[['Beta launch', 1, '2026-09-15', t('2026-09-15')],
 		 ['First paying user', 0, '2027-02-01', null]
 		].forEach((m, i) => insMs.run(uid(), g4, m[0], m[1], m[2], m[3], i));
-		[[20, '2026-06-01'], [40, '2026-08-01'], [60, '2026-09-15']
-		].forEach((s) => insStrike.run(uid(), g4, s[0], '', t(s[1] as string)));
+		insStrike.run(uid(), g4, 60, 'opening reading', t('2026-11-28'));
 		stamp('goal-created', 'Side project ignited', 'SaaS workpiece on the bench', g4, t('2026-05-01'));
 		stamp('milestone', 'Side project launch', 'Beta launch of the SaaS workpiece', g4, t('2026-09-15'));
 
@@ -225,7 +220,7 @@ function seed(d: Database.Database) {
 			'learning', 'paused', 20, 5, 24, 'books',
 			'2027-12-31', '2026-01-01', t('2026-01-01'), t('2026-11-20'), null
 		);
-		[[5, '2026-05-01']].forEach((s) => insStrike.run(uid(), g5, s[0], '', t(s[1] as string)));
+		insStrike.run(uid(), g5, 5, 'opening reading', t('2026-11-20'));
 		stamp('goal-created', 'Reading stack racked', '2 books a month', g5, t('2026-01-01'));
 
 		// Goal 6 — Get Fit (quenched)

@@ -46,14 +46,14 @@
 	<div class="relative pl-8 md:pl-0 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-8 items-start ignite-item" style="--ignite-delay: {index * 0.06}s">
 		<!-- Date side -->
 		<div class="hidden md:block {index % 2 === 0 ? 'text-right' : 'order-3 text-left'}">
-			<p class="font-mono text-sm {future ? 'text-heat-amber' : 'text-smoke'}">{formatDate(event.date)}</p>
+			<p class="font-mono text-sm {future ? 'text-heat-ember' : 'text-smoke'}">{formatDate(event.date)}</p>
 			<p class="stamp mt-0.5">{getRelativeTime(event.date)}</p>
 		</div>
 		<div class="md:hidden stamp mb-1">{formatDate(event.date)} · {getRelativeTime(event.date)}</div>
 
 		<!-- Rivet on the line -->
 		<div class="absolute left-[7px] md:static top-1 md:top-0 flex md:justify-center">
-			<div class="w-4 h-4 rounded-full {event.type === 'completion' ? 'bg-quench shadow-[0_0_10px_rgba(110,168,255,0.6)]' : future ? 'bg-heat-ember shadow-heat animate-heat-pulse' : 'bg-iron-600 border-2 border-iron-500'}"></div>
+			<div class="w-4 h-4 rounded-full {event.type === 'completion' ? 'bg-quench shadow-[0_0_10px_rgba(58,125,227,0.5)]' : future ? 'bg-heat-ember shadow-heat animate-heat-pulse' : 'bg-iron-300 border-2 border-iron-400'}"></div>
 		</div>
 
 		<!-- Entry -->
@@ -62,10 +62,10 @@
 				<Badge variant={typeStamp[event.type].variant} size="sm">{typeStamp[event.type].label}</Badge>
 				{#if event.category}<span class="datum-label">{event.category}</span>{/if}
 			</div>
-			<h3 class="font-display font-semibold text-lg text-ink group-hover:text-heat-amber transition-colors">{event.title}</h3>
+			<h3 class="font-display font-semibold text-lg text-ink group-hover:text-heat-ember transition-colors">{event.title}</h3>
 			<p class="text-sm text-smoke mt-1 leading-relaxed">{event.description}</p>
 			{#if event.goalTitle}
-				<a href="/goals/{event.goalId}" class="datum-label text-torch-300 hover:text-torch-200 mt-2 inline-block">→ {event.goalTitle}</a>
+				<a href="/goals/{event.goalId}" class="datum-label text-torch-600 hover:text-torch-500 mt-2 inline-block">→ {event.goalTitle}</a>
 			{/if}
 		</div>
 	</div>
@@ -80,12 +80,12 @@
 		Every strike,<br /><span class="font-extralight text-smoke">stamped.</span>
 	</h1>
 
-	<div class="flex flex-wrap gap-x-5 gap-y-2 mb-14 border-y border-white/[0.08] py-4">
+	<div class="flex flex-wrap gap-x-5 gap-y-2 mb-14 border-y border-ink/[0.08] py-4">
 		{#each categories as category}
 			<button
 				onclick={() => (selectedCategory = category)}
 				class="datum-label transition-colors capitalize
-					{selectedCategory === category ? 'text-heat-amber' : 'hover:text-ink'}"
+					{selectedCategory === category ? 'text-heat-ember' : 'hover:text-ink'}"
 			>
 				{category}
 			</button>
@@ -128,14 +128,14 @@
 	</div>
 
 	<!-- Tallies — ledger line -->
-	<div class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-white/[0.08] mt-20">
+	<div class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-ink/[0.08] mt-20">
 		{#each [
 			{ label: 'strikes logged', value: pastEvents.length },
 			{ label: 'heats ahead', value: futureEvents.length },
 			{ label: 'workpieces quenched', value: pastEvents.filter(e => e.type === 'completion').length },
 			{ label: 'milestones struck', value: pastEvents.filter(e => e.type === 'milestone').length },
 		] as s, i}
-			<div class="spec {i > 0 ? 'md:border-l md:border-white/[0.08] md:pl-6' : ''}">
+			<div class="spec {i > 0 ? 'md:border-l md:border-ink/[0.08] md:pl-6' : ''}">
 				<span class="datum-label">{s.label}</span>
 				<span class="spec-num">{s.value}</span>
 			</div>

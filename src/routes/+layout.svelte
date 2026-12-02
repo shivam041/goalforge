@@ -12,7 +12,7 @@
 	<meta name="description" content="A working forge for your goals — heats in progress, strikes logged, workpieces quenched." />
 </svelte:head>
 
-<div class="min-h-screen bg-iron-900 text-ink">
+<div class="min-h-screen bg-paper text-ink">
 	<Header />
 	<Navigation />
 

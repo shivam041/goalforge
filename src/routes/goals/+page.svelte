@@ -77,7 +77,7 @@
 	</h1>
 
 	<!-- Instrument strip -->
-	<div class="border-y border-white/[0.08] py-5 mb-2 space-y-4">
+	<div class="border-y border-ink/[0.08] py-5 mb-2 space-y-4">
 		<div class="grid md:grid-cols-[1fr_auto] gap-4 items-center">
 			<Input bind:value={searchQuery} placeholder="Search the rack — title or description" />
 			<div class="flex flex-wrap gap-2">
@@ -86,8 +86,8 @@
 						onclick={() => (selectedFilter = rack.key)}
 						class="px-3 py-1.5 rounded-md font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-150
 							{selectedFilter === rack.key
-							? 'bg-torch-500 text-iron-950 shadow-torch'
-							: 'text-ash hover:text-ink bg-white/[0.05] hover:bg-white/[0.09]'}"
+							? 'bg-torch-500 text-paper shadow-torch'
+							: 'text-ash hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.06]'}"
 					>
 						{rack.label} <span class="opacity-60">×{rack.count}</span>
 					</button>
@@ -99,7 +99,7 @@
 				<button
 					onclick={() => (selectedCategory = category)}
 					class="datum-label transition-colors capitalize
-						{selectedCategory === category ? 'text-heat-amber' : 'hover:text-ink'}"
+						{selectedCategory === category ? 'text-heat-ember' : 'hover:text-ink'}"
 				>
 					{category}
 				</button>
@@ -136,16 +136,16 @@
 			{#each templates as t, i}
 				<button
 					onclick={() => pickTemplate(t.name, t.category)}
-					class="group relative py-6 pr-4 text-left border-b border-white/[0.08] {i % 2 === 0 ? 'md:border-r md:pr-8' : 'md:pl-8'} transition-colors duration-300 hover:bg-white/[0.02] ignite-item"
+					class="group relative py-6 pr-4 text-left border-b border-ink/[0.08] {i % 2 === 0 ? 'md:border-r md:pr-8' : 'md:pl-8'} transition-colors duration-300 hover:bg-ink/[0.02] ignite-item"
 					style="--ignite-delay: {i * 0.06}s"
 				>
 					<div class="flex items-baseline gap-3">
 						<span class="datum-label">{String(i + 1).padStart(2, '0')}</span>
-						<h3 class="font-display font-semibold text-lg text-ink group-hover:text-heat-amber transition-colors">{t.name}</h3>
+						<h3 class="font-display font-semibold text-lg text-ink group-hover:text-heat-ember transition-colors">{t.name}</h3>
 						<span class="ml-auto datum-label">{t.category}</span>
 					</div>
 					<p class="text-sm text-smoke mt-1.5 pl-8 leading-relaxed">{t.blurb}</p>
-					<span class="datum-label pl-8 mt-2 block opacity-0 group-hover:opacity-100 transition-opacity text-torch-300">→ pick this bar</span>
+					<span class="datum-label pl-8 mt-2 block opacity-0 group-hover:opacity-100 transition-opacity text-torch-600">→ pick this bar</span>
 				</button>
 			{/each}
 		</div>

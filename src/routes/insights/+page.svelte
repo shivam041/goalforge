@@ -16,7 +16,7 @@
 	<section class="max-w-3xl mb-16">
 		<h1 class="display-hero" style="font-size: clamp(2.4rem, 5.5vw, 4.5rem)">
 			<span class="text-ink">{data.verdict.lead}</span>
-			<span class="text-heat-amber text-glow-heat">{data.verdict.glow}</span><br />
+			<span class="text-heat-ember text-glow-heat">{data.verdict.glow}</span><br />
 			<span class="font-extralight text-smoke">{data.verdict.tail}</span>
 		</h1>
 		<p class="text-smoke mt-6 max-w-[52ch] leading-relaxed">
@@ -25,13 +25,13 @@
 	</section>
 
 	<!-- Readings band -->
-	<section class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-white/[0.08] mb-16">
+	<section class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-ink/[0.08] mb-16">
 		{#each data.trends as t, i}
-			<div class="spec {i > 0 ? 'md:border-l md:border-white/[0.08] md:pl-6' : ''} ignite-item" style="--ignite-delay: {i * 0.06}s">
+			<div class="spec {i > 0 ? 'md:border-l md:border-ink/[0.08] md:pl-6' : ''} ignite-item" style="--ignite-delay: {i * 0.06}s">
 				<span class="datum-label">{t.metric}</span>
 				<span class="spec-num"><span use:countup={t.value}>0</span>{t.suffix}</span>
 				{#if t.delta !== null}
-					<span class="font-mono text-xs {t.delta > 0 ? 'text-torch-300' : t.delta < 0 ? 'text-heat-ember' : 'text-ash'}">{t.delta > 0 ? '▲' : t.delta < 0 ? '▼' : '—'} {Math.abs(t.delta)} vs last</span>
+					<span class="font-mono text-xs {t.delta > 0 ? 'text-torch-600' : t.delta < 0 ? 'text-heat-ember' : 'text-ash'}">{t.delta > 0 ? '▲' : t.delta < 0 ? '▼' : '—'} {Math.abs(t.delta)} vs last</span>
 				{/if}
 			</div>
 		{/each}
@@ -43,7 +43,7 @@
 			<span class="datum-label"><strong>01</strong> · findings</span>
 		</div>
 		{#each data.findings as insight, i}
-			<div class="grid sm:grid-cols-[140px_1fr_auto] items-baseline gap-x-8 gap-y-1.5 py-6 border-b border-white/[0.08] ignite-item" style="--ignite-delay: {i * 0.06}s">
+			<div class="grid sm:grid-cols-[140px_1fr_auto] items-baseline gap-x-8 gap-y-1.5 py-6 border-b border-ink/[0.08] ignite-item" style="--ignite-delay: {i * 0.06}s">
 				<Badge variant={insight.impact === 'high' ? 'heat' : insight.impact === 'medium' ? 'torch' : 'cold'} size="sm">{insight.type}</Badge>
 				<div>
 					<h3 class="font-display font-semibold text-xl text-ink">{insight.title}</h3>
@@ -80,7 +80,7 @@
 			</div>
 			<div>
 				{#each data.predictions as pred}
-					<div class="py-5 border-b border-white/[0.08] pl-4 border-l-2
+					<div class="py-5 border-b border-ink/[0.08] pl-4 border-l-2
 						{pred.state === 'ahead' ? 'border-torch-400/60' : pred.state === 'cooling' ? 'border-heat-ember/60' : 'border-quench/60'}">
 						<div class="flex items-baseline gap-3">
 							<h3 class="font-display font-medium text-ink">{pred.goal}</h3>
@@ -95,7 +95,7 @@
 	</div>
 
 	<!-- Weekly pour -->
-	<section class="datum-block border-t border-white/[0.08] pt-10">
+	<section class="datum-block border-t border-ink/[0.08] pt-10">
 		<div class="datum mb-8">
 			<span class="datum-label"><strong>04</strong> · this week's pour</span>
 		</div>
