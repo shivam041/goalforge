@@ -28,7 +28,7 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-iron-950/85 backdrop-blur-sm"
+		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-iron-950/60 backdrop-blur-md"
 		transition:fade={{ duration: 160 }}
 	>
 		<button

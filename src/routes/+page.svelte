@@ -87,10 +87,12 @@
 		</div>
 
 		<div class="relative">
-			<Crucible {heat} class="max-w-sm mx-auto" />
-			<div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-center">
-				<div class="stamp">crucible temp</div>
-				<div class="font-display font-bold text-3xl text-heat-amber text-glow-heat mono-num">{heat}°</div>
+			<div class="plate grain rounded-full aspect-square max-w-[380px] mx-auto p-10 sm:p-12 overflow-hidden flex items-center">
+				<Crucible {heat} class="w-full" />
+				<div class="absolute bottom-5 left-1/2 -translate-x-1/2 text-center">
+					<div class="stamp">crucible temp</div>
+					<div class="font-display font-bold text-3xl text-heat-amber text-glow-heat mono-num">{heat}°</div>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -163,8 +165,8 @@
 
 			<Card variant="plate" padding="sm">
 				<div class="grid grid-cols-2 gap-2">
-					<Button variant="plate" size="sm" class="w-full">+ new heat</Button>
-					<Button variant="plate" size="sm" class="w-full">log a strike</Button>
+					<Button variant="plate" size="sm" class="w-full" href="/goals#idea-bin">+ new heat</Button>
+					<Button variant="plate" size="sm" class="w-full" href="/goals/1">log a strike</Button>
 				</div>
 			</Card>
 

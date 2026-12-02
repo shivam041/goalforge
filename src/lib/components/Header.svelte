@@ -16,7 +16,7 @@
 <!-- Left forge rail (desktop) -->
 <aside
 	class="hidden md:flex fixed left-0 inset-y-0 w-[76px] z-50 flex-col items-center py-5
-		bg-iron-950/90 backdrop-blur border-r border-iron-700"
+		bg-iron-950/45 backdrop-blur-2xl border-r border-white/[0.08]"
 >
 	<a href="/" class="group flex flex-col items-center gap-1.5 mb-8" aria-label="GoalForge home">
 		<div
@@ -108,7 +108,7 @@
 </aside>
 
 <!-- Mobile top strip -->
-<header class="md:hidden sticky top-0 z-40 bg-iron-950/90 backdrop-blur border-b border-iron-700">
+<header class="md:hidden sticky top-0 z-40 bg-iron-950/45 backdrop-blur-2xl border-b border-white/[0.08]">
 	<div class="flex items-center justify-between h-14 px-4">
 		<a href="/" class="flex items-center gap-2.5">
 			<svg viewBox="0 0 24 24" class="w-6 h-6 text-heat-amber" fill="currentColor">

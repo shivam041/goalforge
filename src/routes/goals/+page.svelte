@@ -44,10 +44,12 @@
 	]);
 
 	const templates = [
-		{ name: 'Build a savings stack', blurb: 'Automated transfers, escalating contributions', category: 'finance' },
-		{ name: 'Train for distance', blurb: 'Progressive weekly mileage, race day target', category: 'health' },
-		{ name: 'Learn a skill', blurb: 'Deliberate practice blocks, milestone assessments', category: 'learning' },
+		{ name: 'Build a savings stack', blurb: 'Automated transfers, escalating contributions toward a hard number', category: 'finance' },
+		{ name: 'Train for distance', blurb: 'Progressive weekly mileage with a race-day target', category: 'health' },
+		{ name: 'Learn a skill', blurb: 'Deliberate practice blocks and milestone assessments', category: 'learning' },
 		{ name: 'Ship a side project', blurb: 'Scope, build, launch — a workpiece with an edge', category: 'career' },
+		{ name: 'Creative practice', blurb: 'A recurring making ritual — coldest band on your temper map', category: 'creativity' },
+		{ name: 'Deepen relationships', blurb: 'Scheduled time with the people who matter — measured by presence', category: 'relationships' },
 	];
 </script>
 
@@ -114,10 +116,11 @@
 		</div>
 	{/if}
 
-	<!-- Templates -->
-	<section class="mt-14">
-		<p class="stamp-torch mb-1">raw stock</p>
-		<h2 class="font-display font-semibold text-2xl text-ink mb-6">Forging templates</h2>
+	<!-- The idea bin -->
+	<section class="mt-14" id="idea-bin">
+		<p class="stamp-torch mb-1">the idea bin</p>
+		<h2 class="font-display font-semibold text-2xl text-ink mb-2">Raw stock waiting for heat</h2>
+		<p class="text-smoke text-sm mb-6 max-w-lg">Shapes other smiths have pulled from the bin. Pick one, give it a date, put it in the fire.</p>
 		<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 			{#each templates as t, i}
 				<button

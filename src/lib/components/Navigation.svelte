@@ -7,7 +7,7 @@
 
 <!-- Mobile dock -->
 <nav
-	class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-iron-950/95 backdrop-blur border-t border-iron-700
+	class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-iron-950/45 backdrop-blur-2xl border-t border-white/[0.08]
 		px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
 	aria-label="Primary"
 >

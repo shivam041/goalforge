@@ -59,6 +59,7 @@
 
 	let showLogProgress = $state(false);
 	let showAIChat = $state(false);
+	let showMelt = $state(false);
 	let newProgressAmount = $state('');
 	let newMessage = $state('');
 
@@ -102,6 +103,7 @@
 				Consult the smith
 			</Button>
 			<Button variant="ghost" size="sm">Edit workpiece</Button>
+			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-amber" onclick={() => (showMelt = true)}>Melt down</Button>
 		</div>
 	</header>
 
@@ -252,6 +254,20 @@
 		</div>
 	</div>
 </div>
+
+<!-- Melt Down Modal -->
+<Modal bind:open={showMelt} title="Melt the workpiece down?">
+	<div class="space-y-4">
+		<p class="text-sm text-smoke leading-relaxed">
+			The workpiece goes back to scrap — its strikes, milestones, and heat history are lost.
+			If it just needs a rest, pull it from the fire instead.
+		</p>
+		<div class="flex gap-3 justify-end">
+			<Button variant="plate" size="sm" onclick={() => (showMelt = false)}>Pull from fire</Button>
+			<Button variant="heat" size="sm" onclick={() => (showMelt = false)}>Melt it down</Button>
+		</div>
+	</div>
+</Modal>
 
 <!-- Log Progress Modal -->
 <Modal bind:open={showLogProgress} title="Log a strike">

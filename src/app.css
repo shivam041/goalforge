@@ -24,6 +24,22 @@
 
 	body {
 		@apply bg-iron-900 text-ink font-sans;
+		background:
+			radial-gradient(120% 90% at 50% -10%, rgba(40, 60, 100, 0.35), transparent 60%),
+			var(--iron);
+	}
+
+	/* Furnace glow fields — what the kiln glass refracts */
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background:
+			radial-gradient(55% 45% at 12% 0%, rgba(79, 142, 247, 0.16), transparent 70%),
+			radial-gradient(45% 40% at 90% 85%, rgba(255, 122, 41, 0.11), transparent 70%),
+			radial-gradient(35% 35% at 60% 50%, rgba(139, 123, 216, 0.06), transparent 70%);
 	}
 
 	::selection {
@@ -34,10 +50,14 @@
 		@apply w-2;
 	}
 	::-webkit-scrollbar-track {
-		@apply bg-iron-900;
+		@apply bg-transparent;
 	}
 	::-webkit-scrollbar-thumb {
-		@apply bg-iron-600 rounded-full hover:bg-iron-500;
+		@apply rounded-full;
+		background: rgba(255, 255, 255, 0.15);
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(255, 255, 255, 0.25);
 	}
 
 	:focus-visible {
@@ -46,33 +66,52 @@
 }
 
 @layer components {
-	/* ---- Plates: stamped sheet-steel panels ---- */
+	/* ---- Kiln glass: frosted panels over the furnace glow ---- */
 	.plate {
-		@apply bg-iron-800 border border-iron-600 rounded-md relative;
+		@apply rounded-[14px] relative border;
+		border-color: rgba(232, 234, 240, 0.11);
+		background: linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.03) 45%,
+			rgba(255, 255, 255, 0.015)
+		);
+		backdrop-filter: blur(22px) saturate(150%);
+		-webkit-backdrop-filter: blur(22px) saturate(150%);
 		box-shadow:
-			inset 0 1px 0 rgba(232, 234, 240, 0.05),
-			inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-			0 2px 6px rgba(0, 0, 0, 0.45);
+			inset 0 1px 0 rgba(255, 255, 255, 0.14),
+			inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+			0 14px 44px rgba(0, 0, 0, 0.42);
 	}
 	.plate-inset {
-		@apply bg-iron-900 border border-iron-700 rounded;
-		box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+		@apply rounded-[12px] relative border;
+		border-color: rgba(232, 234, 240, 0.07);
+		background: rgba(7, 9, 13, 0.42);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		box-shadow:
+			inset 0 2px 12px rgba(0, 0, 0, 0.5),
+			inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 	}
+	/* Mounting pins — the bolts holding each pane into the kiln wall */
 	.plate-rivets::before,
 	.plate-rivets::after {
 		content: '';
-		@apply absolute w-1.5 h-1.5 rounded-full bg-iron-500;
-		box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(232, 234, 240, 0.06);
-		top: 8px;
+		@apply absolute w-1.5 h-1.5 rounded-full;
+		background: rgba(255, 255, 255, 0.16);
+		box-shadow:
+			inset 0 1px 1px rgba(0, 0, 0, 0.7),
+			0 1px 0 rgba(255, 255, 255, 0.12);
+		top: 10px;
 	}
 	.plate-rivets::before {
-		left: 8px;
+		left: 10px;
 	}
 	.plate-rivets::after {
-		right: 8px;
+		right: 10px;
 	}
 
-	/* ---- Stamps: mono labels pressed into metal ---- */
+	/* ---- Stamps: mono labels etched into the glass ---- */
 	.stamp {
 		@apply font-mono text-[10px] uppercase tracking-[0.18em] text-smoke;
 	}
@@ -80,40 +119,68 @@
 		@apply stamp text-torch-300;
 	}
 	.stamp-plate {
-		@apply stamp inline-block px-2 py-0.5 bg-iron-700/60 border border-iron-600 rounded-sm;
+		@apply stamp inline-block px-2 py-0.5 rounded-md border;
+		border-color: rgba(232, 234, 240, 0.1);
+		background: rgba(255, 255, 255, 0.05);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
 	}
 
 	/* ---- Buttons ---- */
 	.btn {
-		@apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded font-display font-medium
+		@apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] font-display font-medium
 			tracking-wide transition-all duration-150 select-none
 			disabled:opacity-40 disabled:cursor-not-allowed active:translate-y-px;
 	}
 	.btn-torch {
-		@apply btn bg-torch-500 text-iron-950 hover:bg-torch-400;
-		box-shadow: 0 0 16px rgba(110, 168, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		@apply btn bg-torch-500/90 text-iron-950 hover:bg-torch-400;
+		backdrop-filter: blur(8px);
+		box-shadow:
+			0 0 18px rgba(110, 168, 255, 0.35),
+			inset 0 1px 0 rgba(255, 255, 255, 0.35),
+			0 6px 18px rgba(0, 0, 0, 0.35);
 	}
 	.btn-heat {
-		@apply btn bg-heat-ember text-iron-950 hover:bg-heat-amber;
-		box-shadow: 0 0 16px rgba(255, 122, 41, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		@apply btn bg-heat-ember/95 text-iron-950 hover:bg-heat-amber;
+		box-shadow:
+			0 0 18px rgba(255, 122, 41, 0.4),
+			inset 0 1px 0 rgba(255, 255, 255, 0.35),
+			0 6px 18px rgba(0, 0, 0, 0.35);
 	}
 	.btn-ghost {
-		@apply btn bg-transparent text-smoke hover:text-ink hover:bg-iron-700/60;
+		@apply btn bg-transparent text-smoke hover:text-ink;
+	}
+	.btn-ghost:hover {
+		background: rgba(255, 255, 255, 0.07);
+		backdrop-filter: blur(8px);
 	}
 	.btn-plate {
-		@apply btn plate text-ink hover:border-iron-500 hover:bg-iron-700;
+		@apply btn text-ink border;
+		border-color: rgba(232, 234, 240, 0.12);
+		background: rgba(255, 255, 255, 0.06);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3);
+	}
+	.btn-plate:hover {
+		background: rgba(255, 255, 255, 0.1);
+		border-color: rgba(232, 234, 240, 0.2);
 	}
 
 	/* ---- Inputs ---- */
 	.input {
-		@apply w-full px-4 py-2.5 rounded plate-inset text-ink placeholder:text-ash font-sans
-			focus:outline-none focus:ring-1 focus:ring-torch-400/60 focus:border-torch-400/50
-			transition-all duration-150;
+		@apply w-full px-4 py-2.5 rounded-[10px] plate-inset text-ink placeholder:text-ash font-sans
+			focus:outline-none focus:ring-1 focus:ring-torch-400/60 transition-all duration-150;
+	}
+	.input:focus {
+		border-color: rgba(110, 168, 255, 0.5);
 	}
 
-	/* ---- Heat bar: progress rendered as heating stock ---- */
+	/* ---- Heat bar: progress rendered as heating stock behind glass ---- */
 	.heatbar {
-		@apply relative h-1.5 rounded-full bg-iron-700 overflow-visible;
+		@apply relative h-1.5 rounded-full overflow-visible;
+		background: rgba(255, 255, 255, 0.09);
+		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
 	}
 	.heatbar-fill {
 		@apply absolute inset-y-0 left-0 rounded-full;
@@ -121,10 +188,10 @@
 		transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 	.heatbar-fill.hot {
-		box-shadow: 0 0 10px var(--hb-glow, rgba(255, 182, 92, 0.5));
+		box-shadow: 0 0 12px var(--hb-glow, rgba(255, 182, 92, 0.5));
 	}
 
-	/* ---- Embers: ambient rising particles (dashboard only) ---- */
+	/* ---- Embers: ambient rising particles ---- */
 	.ember {
 		@apply absolute rounded-full pointer-events-none;
 		background: radial-gradient(circle, var(--ember) 0%, var(--heat) 60%, transparent 100%);
@@ -157,7 +224,7 @@
 		animation-delay: var(--ignite-delay, 0s);
 	}
 
-	/* ---- Metal grain: brushed-steel surface noise ---- */
+	/* ---- Frost: fine glass-etched noise ---- */
 	.grain {
 		position: relative;
 	}
@@ -165,16 +232,11 @@
 		content: '';
 		position: absolute;
 		inset: 0;
+		border-radius: inherit;
 		pointer-events: none;
-		opacity: 0.035;
-		background-image: repeating-linear-gradient(
-			90deg,
-			transparent 0px,
-			transparent 2px,
-			rgba(232, 234, 240, 0.9) 3px,
-			transparent 4px
-		);
+		opacity: 0.5;
 		mix-blend-mode: overlay;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)'/%3E%3C/svg%3E");
 	}
 }
 
