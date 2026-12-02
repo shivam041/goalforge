@@ -2,43 +2,20 @@
 	import Card from '#lib/components/ui/Card.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import ProgressBar from '#lib/components/ui/ProgressBar.svelte';
+	import { heatLabel } from '#lib/forge/sparks.ts';
 
 	const insights = [
-		{
-			type: 'trend',
-			title: 'Momentum is Building! 🚀',
-			description: 'Your goal completion rate has increased 40% this month',
-			impact: 'high',
-			category: 'overall'
-		},
-		{
-			type: 'pattern',
-			title: 'Morning Productivity Peak',
-			description: 'You log 70% more progress when working on goals before 10 AM',
-			impact: 'medium',
-			category: 'habits'
-		},
-		{
-			type: 'recommendation',
-			title: 'Consider a Creative Goal',
-			description: 'Your life balance shows creativity is the least active area. Try a side project or artistic pursuit.',
-			impact: 'low',
-			category: 'balance'
-		},
-		{
-			type: 'achievement',
-			title: 'Consistency Streak',
-			description: 'You\'ve logged progress every day for the past 2 weeks',
-			impact: 'high',
-			category: 'habits'
-		},
+		{ type: 'trend', title: 'Momentum is building', description: 'Your quench rate has climbed 40% this month', impact: 'high', category: 'overall' },
+		{ type: 'pattern', title: 'Morning fire', description: 'You log 70% more strikes before 10 AM — the forge burns early', impact: 'medium', category: 'habits' },
+		{ type: 'recommendation', title: 'Stock the empty rack', description: 'Creativity is the coldest band. A side project or artistic heat would temper it', impact: 'low', category: 'balance' },
+		{ type: 'achievement', title: 'Two-week streak', description: 'You\'ve struck metal every day for the past 14 days', impact: 'high', category: 'habits' },
 	];
 
 	const trends = [
-		{ metric: 'Goal Completion Rate', value: 87, change: 15, period: 'vs last month' },
-		{ metric: 'Average Progress/Goal', value: 65, change: 8, period: 'vs last month' },
-		{ metric: 'Active Goals', value: 8, change: 2, period: 'vs last month' },
-		{ metric: 'Momentum Score', value: 92, change: -3, period: 'vs last week' },
+		{ metric: 'quench rate', value: '87%', change: 15, period: 'vs last month' },
+		{ metric: 'avg temperature', value: '65°', change: 8, period: 'vs last month' },
+		{ metric: 'heats in fire', value: '8', change: 2, period: 'vs last month' },
+		{ metric: 'forge tempo', value: '92', change: -3, period: 'vs last week' },
 	];
 
 	const categoryPerformance = [
@@ -51,199 +28,116 @@
 	];
 
 	const predictions = [
-		{
-			goal: 'Save $10,000 Emergency Fund',
-			prediction: 'On track to complete 2 weeks early',
-			confidence: 92,
-			variant: 'success' as const
-		},
-		{
-			goal: 'Run Marathon',
-			prediction: 'On track for target date',
-			confidence: 85,
-			variant: 'primary' as const
-		},
-		{
-			goal: 'Learn Spanish',
-			prediction: 'At risk of missing target by 3 weeks',
-			confidence: 78,
-			variant: 'warning' as const
-		},
+		{ goal: 'Save $10,000 Emergency Fund', prediction: 'On track to quench 2 weeks early', confidence: 92, state: 'ahead' as const },
+		{ goal: 'Run Marathon', prediction: 'On track for quench day', confidence: 85, state: 'steady' as const },
+		{ goal: 'Learn Spanish', prediction: 'At risk of cooling — missing quench by ~3 weeks', confidence: 78, state: 'cooling' as const },
 	];
 </script>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-	<!-- Header -->
-	<div>
-		<h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">AI Insights</h1>
-		<p class="text-lg text-gray-600 dark:text-gray-400">Personalized analysis of your progress and patterns</p>
-	</div>
+<div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 md:py-10">
+	<header class="ignite mb-10">
+		<p class="stamp-torch mb-2">the assay</p>
+		<h1 class="display-page text-ink">Reading<br />the metal.</h1>
+		<p class="text-smoke mt-3 max-w-lg">What the smith sees when he reads your heats — patterns, drift, and where the work will land.</p>
+	</header>
 
-	<!-- Key Insights -->
-	<div class="grid md:grid-cols-2 gap-6">
-		{#each insights as insight}
-			<Card 
-				variant="glass" 
-				class="border-l-4 {insight.impact === 'high' 
-					? 'border-success-500' 
-					: insight.impact === 'medium' 
-						? 'border-primary-500' 
-						: 'border-gray-400'}"
-			>
-				<div class="flex items-start gap-4">
-					<div class="p-3 rounded-xl {insight.impact === 'high' 
-						? 'bg-success-100 dark:bg-success-900/30 text-success-600' 
-						: insight.impact === 'medium' 
-							? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600' 
-							: 'bg-gray-100 dark:bg-gray-800 text-gray-600'}">
-						{#if insight.type === 'trend'}
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-							</svg>
-						{:else if insight.type === 'pattern'}
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-							</svg>
-						{:else if insight.type === 'recommendation'}
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-							</svg>
-						{:else}
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-							</svg>
-						{/if}
-					</div>
-					<div class="flex-1">
-						<h3 class="font-semibold text-gray-900 dark:text-white mb-2">{insight.title}</h3>
-						<p class="text-sm text-gray-600 dark:text-gray-400 mb-3">{insight.description}</p>
-						<div class="flex items-center gap-2">
-							<Badge variant={insight.impact === 'high' ? 'success' : insight.impact === 'medium' ? 'primary' : 'secondary'} size="sm">
-								{insight.impact} impact
-							</Badge>
-							<Badge variant="secondary" size="sm">{insight.category}</Badge>
-						</div>
-					</div>
+	<!-- Findings -->
+	<div class="grid md:grid-cols-2 gap-4 mb-12">
+		{#each insights as insight, i}
+			<div class="plate p-5 ignite-item" style="--ignite-delay: {i * 0.07}s">
+				<div class="flex items-start justify-between gap-3 mb-3">
+					<Badge variant={insight.impact === 'high' ? 'heat' : insight.impact === 'medium' ? 'torch' : 'cold'} size="sm">
+						{insight.type}
+					</Badge>
+					<span class="stamp">{insight.impact} impact · {insight.category}</span>
 				</div>
-			</Card>
+				<h3 class="font-display font-semibold text-lg text-ink">{insight.title}</h3>
+				<p class="text-sm text-smoke mt-1.5 leading-relaxed">{insight.description}</p>
+			</div>
 		{/each}
 	</div>
 
-	<!-- Trend Metrics -->
-	<div>
-		<h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Trend Analysis</h2>
-		<div class="grid md:grid-cols-4 gap-4">
+	<!-- Tempo readings -->
+	<section class="mb-12">
+		<p class="stamp-torch mb-1">readings</p>
+		<h2 class="font-display font-semibold text-2xl text-ink mb-5">Forge tempo</h2>
+		<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
 			{#each trends as trend}
-				<Card variant="glass">
-					<div>
-						<p class="text-sm text-gray-600 dark:text-gray-400 mb-1">{trend.metric}</p>
-						<div class="flex items-end justify-between mb-2">
-							<p class="text-3xl font-bold text-gray-900 dark:text-white">{trend.value}{trend.metric.includes('Rate') || trend.metric.includes('Progress') || trend.metric.includes('Score') ? '%' : ''}</p>
-							<div class="flex items-center gap-1 text-sm {trend.change > 0 ? 'text-success-600' : 'text-danger-600'}">
-								{#if trend.change > 0}
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-									</svg>
-								{:else}
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-									</svg>
-								{/if}
-								<span>{Math.abs(trend.change)}</span>
-							</div>
-						</div>
-						<p class="text-xs text-gray-500 dark:text-gray-500">{trend.period}</p>
+				<div class="plate plate-rivets p-4">
+					<p class="stamp mb-2">{trend.metric}</p>
+					<div class="flex items-end justify-between gap-2">
+						<span class="font-display font-bold text-3xl text-ink mono-num">{trend.value}</span>
+						<span class="font-mono text-xs {trend.change > 0 ? 'text-torch-300' : 'text-heat-ember'}">
+							{trend.change > 0 ? '▲' : '▼'}{Math.abs(trend.change)}
+						</span>
 					</div>
-				</Card>
+					<p class="stamp mt-1.5">{trend.period}</p>
+				</div>
 			{/each}
 		</div>
-	</div>
+	</section>
 
-	<!-- Category Performance -->
-	<div>
-		<h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Category Performance</h2>
-		<Card variant="glass">
-			<div class="space-y-6">
+	<div class="grid lg:grid-cols-2 gap-6 mb-12">
+		<!-- Category temper -->
+		<Card variant="plate" rivets>
+			<p class="stamp-torch mb-1">temper map</p>
+			<h2 class="font-display font-semibold text-2xl text-ink mb-6">How each band holds heat</h2>
+			<div class="space-y-5">
 				{#each categoryPerformance as cat}
 					<div>
-						<div class="flex items-center justify-between mb-2">
-							<div class="flex items-center gap-3">
-								<h3 class="font-semibold text-gray-900 dark:text-white">{cat.category}</h3>
-								<Badge variant={cat.score > 80 ? 'success' : cat.score > 60 ? 'primary' : 'warning'} size="sm">
-									Score: {cat.score}
-								</Badge>
-							</div>
-							<div class="text-sm text-gray-600 dark:text-gray-400">
-								{cat.goals} active • {cat.completed} completed
-							</div>
+						<div class="flex items-center justify-between mb-1.5">
+							<span class="text-sm text-ink/85">{cat.category}</span>
+							<span class="stamp">{heatLabel(cat.avgProgress)} · {cat.avgProgress}° · {cat.goals} in fire</span>
 						</div>
-						<ProgressBar 
-							value={cat.avgProgress} 
-							variant={cat.avgProgress > 70 ? 'success' : cat.avgProgress > 40 ? 'primary' : 'danger'}
-							showLabel={true}
-						/>
+						<ProgressBar value={cat.avgProgress} size="sm" />
+					</div>
+				{/each}
+			</div>
+		</Card>
+
+		<!-- Predictions -->
+		<Card variant="plate" rivets>
+			<p class="stamp-torch mb-1">the smith calls it</p>
+			<h2 class="font-display font-semibold text-2xl text-ink mb-6">Where the work lands</h2>
+			<div class="space-y-4">
+				{#each predictions as pred}
+					<div class="p-4 rounded-md bg-iron-800/40 border-l-2
+						{pred.state === 'ahead' ? 'border-torch-400' : pred.state === 'cooling' ? 'border-heat-ember' : 'border-quench'}">
+						<h3 class="font-display font-medium text-ink text-sm">{pred.goal}</h3>
+						<p class="text-xs text-smoke mt-1">{pred.prediction}</p>
+						<div class="flex items-center gap-2 mt-3">
+							<span class="stamp">certainty</span>
+							<ProgressBar value={pred.confidence} size="sm" class="flex-1" />
+							<span class="font-mono text-xs text-ink">{pred.confidence}%</span>
+						</div>
 					</div>
 				{/each}
 			</div>
 		</Card>
 	</div>
 
-	<!-- AI Predictions -->
-	<div>
-		<h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Goal Predictions</h2>
-		<div class="space-y-4">
-			{#each predictions as pred}
-				<Card variant="glass" class="border-l-4 {pred.variant === 'success' 
-					? 'border-success-500' 
-					: pred.variant === 'warning' 
-						? 'border-warning-500' 
-						: 'border-primary-500'}">
-					<div class="flex items-start justify-between gap-4">
-						<div class="flex-1">
-							<h3 class="font-semibold text-gray-900 dark:text-white mb-2">{pred.goal}</h3>
-							<p class="text-sm text-gray-600 dark:text-gray-400 mb-3">{pred.prediction}</p>
-							<div class="flex items-center gap-2">
-								<span class="text-xs text-gray-500 dark:text-gray-500">Confidence:</span>
-								<ProgressBar value={pred.confidence} size="sm" class="w-32" />
-								<span class="text-xs font-medium text-gray-900 dark:text-white">{pred.confidence}%</span>
-							</div>
-						</div>
-						<div class="p-3 rounded-xl {pred.variant === 'success' 
-							? 'bg-success-100 dark:bg-success-900/30 text-success-600' 
-							: pred.variant === 'warning' 
-								? 'bg-warning-100 dark:bg-warning-900/30 text-warning-600' 
-								: 'bg-primary-100 dark:bg-primary-900/30 text-primary-600'}">
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-							</svg>
-						</div>
+	<!-- Weekly pour -->
+	<div class="plate grain relative overflow-hidden p-6 md:p-8">
+		<div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-heat-whitehot to-heat-ember shadow-heat"></div>
+		<div class="pl-3">
+			<p class="stamp-torch mb-1">this week's pour</p>
+			<h2 class="font-display font-semibold text-2xl text-ink mb-6">A full seven days in the fire</h2>
+			<div class="grid grid-cols-3 gap-4 md:gap-8 mb-6">
+				{#each [
+					{ label: 'heats worked', value: '6/8' },
+					{ label: 'strikes landed', value: '2' },
+					{ label: 'days alight', value: '7/7' },
+				] as s}
+					<div>
+						<p class="stamp mb-1.5">{s.label}</p>
+						<p class="font-display font-bold text-2xl md:text-3xl text-ink mono-num">{s.value}</p>
 					</div>
-				</Card>
-			{/each}
-		</div>
-	</div>
-
-	<!-- Weekly Summary -->
-	<Card variant="gradient" class="text-white">
-		<h2 class="text-2xl font-bold mb-4">This Week's Summary</h2>
-		<div class="grid md:grid-cols-3 gap-6">
-			<div>
-				<p class="text-white/80 mb-2">Goals Worked On</p>
-				<p class="text-3xl font-bold">6/8</p>
+				{/each}
 			</div>
-			<div>
-				<p class="text-white/80 mb-2">Milestones Hit</p>
-				<p class="text-3xl font-bold">2</p>
-			</div>
-			<div>
-				<p class="text-white/80 mb-2">Days Active</p>
-				<p class="text-3xl font-bold">7/7</p>
-			</div>
-		</div>
-		<div class="mt-6 p-4 bg-white/10 backdrop-blur-sm rounded-lg">
-			<p class="text-sm">
-				🎉 <strong>Amazing week!</strong> You worked on 75% of your goals and maintained a perfect activity streak. Keep this momentum going!
+			<p class="text-sm text-smoke leading-relaxed max-w-xl">
+				Strong week — three quarters of your stock saw the anvil and the streak held. The only
+				workpiece losing temperature is Spanish; give it a morning slot or let it cool on the rack.
 			</p>
 		</div>
-	</Card>
+	</div>
 </div>

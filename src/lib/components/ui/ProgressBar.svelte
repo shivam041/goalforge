@@ -1,56 +1,30 @@
 <script lang="ts">
+	import { heatClass } from '#lib/forge/sparks.ts';
+
 	type Size = 'sm' | 'md' | 'lg';
-	type Variant = 'neon' | 'success' | 'warning' | 'danger' | 'cyan';
 
 	interface Props {
 		value: number;
-		max?: number;
 		size?: Size;
-		variant?: Variant;
-		showLabel?: boolean;
-		glow?: boolean;
+		showValue?: boolean;
 		class?: string;
 	}
 
-	let {
-		value,
-		max = 100,
-		size = 'md',
-		variant = 'neon',
-		showLabel = false,
-		glow = true,
-		class: className = ''
-	}: Props = $props();
+	let { value, size = 'md', showValue = false, class: className = '' }: Props = $props();
 
-	const percentage = $derived(Math.min(Math.max((value / max) * 100, 0), 100));
-
-	const sizeClasses = $derived({
-		sm: 'h-1.5',
-		md: 'h-2',
-		lg: 'h-3'
-	}[size]);
-
-	const variantClasses = $derived({
-		neon: 'from-neon-400 to-cyan-400',
-		success: 'from-success-500 to-success-600',
-		warning: 'from-warning-500 to-warning-600',
-		danger: 'from-danger-500 to-danger-600',
-		cyan: 'from-cyan-400 to-cyan-500'
-	}[variant]);
+	const v = $derived(Math.max(0, Math.min(100, value)));
+	const heat = $derived(heatClass(v));
+	const h = $derived({ sm: 'h-1', md: 'h-1.5', lg: 'h-2.5' }[size]);
 </script>
 
-<div class="space-y-1">
-	{#if showLabel}
-		<div class="flex justify-between text-xs font-mono text-gray-400">
-			<span>{Math.round(percentage)}%</span>
-			<span>{value} / {max}</span>
-		</div>
-	{/if}
-	
-	<div class="progress-bar {sizeClasses} {className}">
-		<div 
-			class="progress-fill bg-gradient-to-r {variantClasses} {glow ? 'neon-box-glow' : ''}"
-			style="width: {percentage}%"
-		></div>
+<div class="flex items-center gap-3 {className}" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
+	<div class="heatbar {h} flex-1 {heat}">
+		<div class="heatbar-fill {v >= 60 ? 'hot' : ''} {heat}" style="width: {v}%"></div>
+		{#if v >= 90}
+			<div class="absolute -right-0.5 -top-0.5 w-2 h-2 rounded-full bg-heat-whitehot animate-heat-pulse"></div>
+		{/if}
 	</div>
+	{#if showValue}
+		<span class="font-mono text-xs text-smoke mono-num w-10 text-right">{Math.round(v)}%</span>
+	{/if}
 </div>

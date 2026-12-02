@@ -3,292 +3,218 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --neon-primary: 94 255 0;
-    --neon-glow: 0 0 10px rgba(94, 255, 0, 0.5);
-  }
+	:root {
+		--iron: #0a0d13;
+		--steel: #141a24;
+		--torch: #6ea8ff;
+		--heat: #ff7a29;
+		--ember: #ffb65c;
+		--straw: #e8c56a;
+		--ink: #e8eaf0;
+		--smoke: #8b94a7;
+	}
 
-  * {
-    @apply border-gray-800;
-  }
+	* {
+		@apply border-iron-600;
+	}
 
-  html {
-    @apply antialiased;
-  }
+	html {
+		@apply antialiased;
+	}
 
-  body {
-    @apply bg-dark-bg-primary text-gray-100 transition-colors duration-200;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
+	body {
+		@apply bg-iron-900 text-ink font-sans;
+	}
 
-  /* Custom scrollbar - dark theme */
-  ::-webkit-scrollbar {
-    @apply w-2;
-  }
+	::selection {
+		@apply bg-torch-400/30 text-torch-100;
+	}
 
-  ::-webkit-scrollbar-track {
-    @apply bg-dark-bg-secondary;
-  }
+	::-webkit-scrollbar {
+		@apply w-2;
+	}
+	::-webkit-scrollbar-track {
+		@apply bg-iron-900;
+	}
+	::-webkit-scrollbar-thumb {
+		@apply bg-iron-600 rounded-full hover:bg-iron-500;
+	}
 
-  ::-webkit-scrollbar-thumb {
-    @apply bg-gray-800 rounded-full hover:bg-gray-700;
-  }
-
-  /* Selection color */
-  ::selection {
-    @apply bg-neon-400/20 text-neon-400;
-  }
+	:focus-visible {
+		@apply outline-none ring-2 ring-torch-400/70 ring-offset-2 ring-offset-iron-900;
+	}
 }
 
 @layer components {
-  /* Terminal/Code aesthetic card */
-  .terminal-card {
-    @apply bg-dark-bg-secondary border border-gray-800 rounded-lg p-6 relative overflow-hidden;
-    @apply before:absolute before:inset-0 before:border before:border-neon-400/10 before:rounded-lg before:pointer-events-none;
-  }
+	/* ---- Plates: stamped sheet-steel panels ---- */
+	.plate {
+		@apply bg-iron-800 border border-iron-600 rounded-md relative;
+		box-shadow:
+			inset 0 1px 0 rgba(232, 234, 240, 0.05),
+			inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+			0 2px 6px rgba(0, 0, 0, 0.45);
+	}
+	.plate-inset {
+		@apply bg-iron-900 border border-iron-700 rounded;
+		box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+	}
+	.plate-rivets::before,
+	.plate-rivets::after {
+		content: '';
+		@apply absolute w-1.5 h-1.5 rounded-full bg-iron-500;
+		box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(232, 234, 240, 0.06);
+		top: 8px;
+	}
+	.plate-rivets::before {
+		left: 8px;
+	}
+	.plate-rivets::after {
+		right: 8px;
+	}
 
-  .terminal-card-elevated {
-    @apply terminal-card bg-dark-bg-tertiary shadow-xl;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 1px rgba(94, 255, 0, 0.1);
-  }
+	/* ---- Stamps: mono labels pressed into metal ---- */
+	.stamp {
+		@apply font-mono text-[10px] uppercase tracking-[0.18em] text-smoke;
+	}
+	.stamp-torch {
+		@apply stamp text-torch-300;
+	}
+	.stamp-plate {
+		@apply stamp inline-block px-2 py-0.5 bg-iron-700/60 border border-iron-600 rounded-sm;
+	}
 
-  /* Neon glow effects */
-  .neon-glow {
-    text-shadow: 0 0 10px rgba(94, 255, 0, 0.5), 0 0 20px rgba(94, 255, 0, 0.3);
-  }
+	/* ---- Buttons ---- */
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded font-display font-medium
+			tracking-wide transition-all duration-150 select-none
+			disabled:opacity-40 disabled:cursor-not-allowed active:translate-y-px;
+	}
+	.btn-torch {
+		@apply btn bg-torch-500 text-iron-950 hover:bg-torch-400;
+		box-shadow: 0 0 16px rgba(110, 168, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+	}
+	.btn-heat {
+		@apply btn bg-heat-ember text-iron-950 hover:bg-heat-amber;
+		box-shadow: 0 0 16px rgba(255, 122, 41, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+	}
+	.btn-ghost {
+		@apply btn bg-transparent text-smoke hover:text-ink hover:bg-iron-700/60;
+	}
+	.btn-plate {
+		@apply btn plate text-ink hover:border-iron-500 hover:bg-iron-700;
+	}
 
-  .neon-border {
-    @apply border-neon-400;
-    box-shadow: 0 0 10px rgba(94, 255, 0, 0.3), inset 0 0 10px rgba(94, 255, 0, 0.1);
-  }
+	/* ---- Inputs ---- */
+	.input {
+		@apply w-full px-4 py-2.5 rounded plate-inset text-ink placeholder:text-ash font-sans
+			focus:outline-none focus:ring-1 focus:ring-torch-400/60 focus:border-torch-400/50
+			transition-all duration-150;
+	}
 
-  .neon-box-glow {
-    box-shadow: 0 0 20px rgba(94, 255, 0, 0.3), 0 0 40px rgba(94, 255, 0, 0.1);
-  }
+	/* ---- Heat bar: progress rendered as heating stock ---- */
+	.heatbar {
+		@apply relative h-1.5 rounded-full bg-iron-700 overflow-visible;
+	}
+	.heatbar-fill {
+		@apply absolute inset-y-0 left-0 rounded-full;
+		background: linear-gradient(90deg, var(--hb-from, #4c7dd9), var(--hb-to, #e8c56a));
+		transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.heatbar-fill.hot {
+		box-shadow: 0 0 10px var(--hb-glow, rgba(255, 182, 92, 0.5));
+	}
 
-  /* Button styles - dark theme */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200;
-    @apply focus:outline-none focus:ring-2 focus:ring-neon-400/50 focus:ring-offset-2 focus:ring-offset-dark-bg-primary;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  }
+	/* ---- Embers: ambient rising particles (dashboard only) ---- */
+	.ember {
+		@apply absolute rounded-full pointer-events-none;
+		background: radial-gradient(circle, var(--ember) 0%, var(--heat) 60%, transparent 100%);
+		animation: emberDrift var(--ember-dur, 6s) ease-in var(--ember-delay, 0s) infinite;
+	}
 
-  .btn-primary {
-    @apply btn bg-neon-400 text-dark-bg-primary hover:bg-neon-500 active:scale-95;
-    @apply shadow-lg;
-    box-shadow: 0 4px 14px rgba(94, 255, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
+	/* ---- Spark burst (hammer strike) ---- */
+	.spark {
+		@apply absolute w-1 h-1 rounded-full pointer-events-none z-30;
+		background: var(--whitehot, #ffe9c4);
+		box-shadow: 0 0 6px #ffb65c, 0 0 2px #fff;
+		animation: sparkFly 0.65s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
+	}
 
-  .btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(94, 255, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
+	/* ---- Ignition: page-load choreography ---- */
+	.ignite > * {
+		animation: stampIn 0.5s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+	}
+	.ignite > *:nth-child(1) { animation-delay: 0.05s; }
+	.ignite > *:nth-child(2) { animation-delay: 0.12s; }
+	.ignite > *:nth-child(3) { animation-delay: 0.19s; }
+	.ignite > *:nth-child(4) { animation-delay: 0.26s; }
+	.ignite > *:nth-child(5) { animation-delay: 0.33s; }
+	.ignite > *:nth-child(6) { animation-delay: 0.4s; }
+	.ignite > *:nth-child(7) { animation-delay: 0.47s; }
+	.ignite > *:nth-child(8) { animation-delay: 0.54s; }
 
-  .btn-secondary {
-    @apply btn bg-dark-bg-tertiary text-gray-100 hover:bg-dark-bg-elevated border border-gray-800;
-    @apply hover:border-gray-700;
-  }
+	.ignite-item {
+		animation: stampIn 0.5s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+		animation-delay: var(--ignite-delay, 0s);
+	}
 
-  .btn-ghost {
-    @apply btn text-gray-300 hover:bg-dark-bg-secondary hover:text-gray-100;
-  }
-
-  .btn-outline {
-    @apply btn border border-neon-400/50 text-neon-400 hover:bg-neon-400/10;
-    @apply hover:border-neon-400;
-  }
-
-  /* Input styles - dark theme */
-  .input {
-    @apply w-full px-4 py-2.5 rounded-lg bg-dark-bg-tertiary border border-gray-800;
-    @apply text-gray-100 placeholder:text-gray-500;
-    @apply focus:outline-none focus:ring-2 focus:ring-neon-400/50 focus:border-neon-400/50;
-    @apply transition-all duration-200;
-  }
-
-  /* Badge styles - dark theme */
-  .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium;
-  }
-
-  .badge-neon {
-    @apply badge bg-neon-400/10 text-neon-400 border border-neon-400/30;
-  }
-
-  .badge-success {
-    @apply badge bg-success-500/10 text-success-400 border border-success-500/30;
-  }
-
-  .badge-warning {
-    @apply badge bg-warning-500/10 text-warning-400 border border-warning-500/30;
-  }
-
-  .badge-danger {
-    @apply badge bg-danger-500/10 text-danger-400 border border-danger-500/30;
-  }
-
-  .badge-cyan {
-    @apply badge bg-cyan-500/10 text-cyan-400 border border-cyan-500/30;
-  }
-
-  .badge-purple {
-    @apply badge bg-purple-500/10 text-purple-400 border border-purple-500/30;
-  }
-
-  /* Terminal aesthetic elements */
-  .terminal-header {
-    @apply flex items-center gap-2 text-xs font-mono text-gray-500 mb-2;
-  }
-
-  .terminal-dot {
-    @apply w-3 h-3 rounded-full;
-  }
-
-  .scan-line {
-    @apply absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-neon-400/50 to-transparent;
-    @apply pointer-events-none opacity-30;
-  }
-
-  /* Grid pattern background */
-  .grid-pattern {
-    background-image: 
-      linear-gradient(rgba(94, 255, 0, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(94, 255, 0, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-  }
-
-  /* Code block styling */
-  .code-block {
-    @apply bg-dark-bg-primary border border-gray-800 rounded-lg p-4 font-mono text-sm;
-    @apply text-gray-300;
-  }
-
-  /* Progress bar - dark theme */
-  .progress-bar {
-    @apply h-2 bg-dark-bg-tertiary rounded-full overflow-hidden border border-gray-800;
-  }
-
-  .progress-fill {
-    @apply h-full bg-gradient-to-r from-neon-400 to-cyan-400 rounded-full;
-    @apply transition-all duration-500 ease-out;
-    box-shadow: 0 0 10px rgba(94, 255, 0, 0.5);
-  }
-
-  /* Status indicators */
-  .status-dot {
-    @apply w-2 h-2 rounded-full;
-  }
-
-  .status-dot-active {
-    @apply status-dot bg-neon-400 animate-pulse;
-    box-shadow: 0 0 8px rgba(94, 255, 0, 0.6);
-  }
-
-  .status-dot-warning {
-    @apply status-dot bg-warning-500 animate-pulse;
-  }
-
-  .status-dot-error {
-    @apply status-dot bg-danger-500 animate-pulse;
-  }
-
-  /* Link styles */
-  .link {
-    @apply text-neon-400 hover:text-neon-500 transition-colors duration-200;
-    @apply underline decoration-neon-400/30 hover:decoration-neon-400/60 underline-offset-2;
-  }
-
-  /* Divider */
-  .divider {
-    @apply border-t border-gray-800 my-6;
-  }
-
-  /* Focus states */
-  .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-neon-400/50 focus:ring-offset-2 focus:ring-offset-dark-bg-primary;
-  }
+	/* ---- Metal grain: brushed-steel surface noise ---- */
+	.grain {
+		position: relative;
+	}
+	.grain::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0.035;
+		background-image: repeating-linear-gradient(
+			90deg,
+			transparent 0px,
+			transparent 2px,
+			rgba(232, 234, 240, 0.9) 3px,
+			transparent 4px
+		);
+		mix-blend-mode: overlay;
+	}
 }
 
 @layer utilities {
-  /* Text gradients - neon theme */
-  .text-gradient-neon {
-    @apply bg-gradient-to-r from-neon-400 via-cyan-400 to-neon-400 bg-clip-text text-transparent;
-  }
-
-  .text-gradient-purple {
-    @apply bg-gradient-to-r from-purple-400 via-purple-500 to-purple-600 bg-clip-text text-transparent;
-  }
-
-  /* Background gradients */
-  .bg-gradient-neon {
-    @apply bg-gradient-to-br from-neon-400/10 via-transparent to-cyan-400/10;
-  }
-
-  /* Scan line effect */
-  .scan-effect::before {
-    content: '';
-    @apply absolute inset-0 pointer-events-none;
-    @apply bg-gradient-to-b from-transparent via-neon-400/5 to-transparent;
-    animation: scan 4s linear infinite;
-  }
-
-  /* Terminal cursor blink */
-  .cursor-blink::after {
-    content: '▎';
-    @apply text-neon-400 animate-flicker;
-  }
-
-  /* Glow text */
-  .glow-text {
-    text-shadow: 
-      0 0 10px rgba(94, 255, 0, 0.5),
-      0 0 20px rgba(94, 255, 0, 0.3),
-      0 0 30px rgba(94, 255, 0, 0.2);
-  }
-
-  /* Skeleton loader - dark theme */
-  .skeleton {
-    @apply bg-dark-bg-tertiary animate-pulse rounded;
-    background: linear-gradient(
-      90deg,
-      #1a1a1a 0%,
-      #222222 50%,
-      #1a1a1a 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s ease-in-out infinite;
-  }
-
-  /* Terminal window chrome */
-  .terminal-chrome {
-    @apply flex items-center gap-2 px-4 py-2 bg-dark-bg-secondary border-b border-gray-800;
-  }
-
-  /* Monospace numbers for alignment */
-  .mono-num {
-    @apply font-mono tabular-nums;
-  }
-
-  /* Hover glow effect */
-  .hover-glow {
-    @apply transition-all duration-300;
-  }
-
-  .hover-glow:hover {
-    box-shadow: 0 0 20px rgba(94, 255, 0, 0.3);
-  }
+	.text-glow-torch {
+		text-shadow: 0 0 14px rgba(110, 168, 255, 0.6), 0 0 40px rgba(110, 168, 255, 0.25);
+	}
+	.text-glow-heat {
+		text-shadow: 0 0 14px rgba(255, 182, 92, 0.6), 0 0 42px rgba(255, 122, 41, 0.3);
+	}
+	.display-hero {
+		@apply font-display font-bold uppercase leading-[0.92] tracking-tight;
+		font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+	}
+	.display-page {
+		@apply font-display font-semibold uppercase leading-none tracking-tight;
+		font-size: clamp(1.9rem, 4vw, 3.25rem);
+	}
+	.mono-num {
+		font-variant-numeric: tabular-nums;
+	}
 }
 
-/* Additional smooth animations */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
+/* Temper heat → color mapping (functional, not decorative) */
+.heat-cold { --hb-from: #4c7dd9; --hb-to: #6ea8ff; --hb-glow: rgba(110,168,255,.45); }
+.heat-warm { --hb-from: #6ea8ff; --hb-to: #e8c56a; --hb-glow: rgba(232,197,106,.45); }
+.heat-hot  { --hb-from: #e8c56a; --hb-to: #ff7a29; --hb-glow: rgba(255,122,41,.55); }
+.heat-white { --hb-from: #ff7a29; --hb-to: #ffe9c4; --hb-glow: rgba(255,233,196,.7); }
 
-/* Smooth page transitions */
-.page-transition {
-  animation: fadeIn 0.3s ease-in-out;
+@media (prefers-reduced-motion: reduce) {
+	.ignite > *,
+	.ignite-item,
+	.ember,
+	.spark {
+		animation: none !important;
+	}
+	.ignite > *,
+	.ignite-item {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
 }

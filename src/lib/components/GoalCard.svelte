@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Card from './ui/Card.svelte';
 	import Badge from './ui/Badge.svelte';
 	import ProgressBar from './ui/ProgressBar.svelte';
+	import { heatClass, heatLabel } from '#lib/forge/sparks.ts';
 
 	interface Goal {
 		id: string;
@@ -16,134 +16,89 @@
 
 	interface Props {
 		goal: Goal;
+		index?: number;
 		onclick?: () => void;
 	}
 
-	let { goal, onclick }: Props = $props();
+	let { goal, index = 0, onclick }: Props = $props();
 
-	const statusVariant = $derived({
-		active: 'neon',
-		paused: 'secondary',
-		completed: 'success',
-		'at-risk': 'danger'
-	}[goal.status] as 'neon' | 'secondary' | 'success' | 'danger');
-
-	const categoryIcons: Record<string, string> = {
-		health: '💪',
-		finance: '💰',
-		career: '🎯',
-		learning: '📚',
-		creativity: '🎨',
-		relationships: '❤️',
-		personal: '✨'
-	};
+	const state = $derived(
+		goal.status === 'completed'
+			? { variant: 'cool' as const, label: 'quenched' }
+			: goal.status === 'paused'
+				? { variant: 'cold' as const, label: 'cooled' }
+				: goal.status === 'at-risk'
+					? { variant: 'heat' as const, label: 'losing heat' }
+					: { variant: 'torch' as const, label: heatLabel(goal.progress) }
+	);
 
 	function formatDate(dateStr?: string) {
 		if (!dateStr) return '';
-		const date = new Date(dateStr);
-		const now = new Date();
-		const diff = date.getTime() - now.getTime();
-		const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-		
-		if (days < 0) return 'overdue';
+		const days = Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000);
 		if (days === 0) return 'today';
 		if (days === 1) return '1d';
-		if (days < 7) return `${days}d`;
-		if (days < 30) return `${Math.ceil(days / 7)}w`;
-		return `${Math.ceil(days / 30)}mo`;
+		if (days > 0 && days < 7) return `${days}d`;
+		if (days >= 7 && days < 30) return `${Math.ceil(days / 7)}w`;
+		if (days >= 30) return `${Math.ceil(days / 30)}mo`;
+		return 'overdue';
+	}
+
+	function formatLastStrike(dateStr?: string) {
+		if (!dateStr) return '';
+		const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+		if (days <= 0) return 'struck today';
+		if (days === 1) return 'struck 1d ago';
+		if (days < 30) return `struck ${days}d ago`;
+		return `struck ${Math.floor(days / 30)}mo ago`;
 	}
 </script>
 
-<Card variant="terminal" hoverable={true} onclick={onclick} class="group relative overflow-hidden">
-	<!-- Scan line effect -->
-	<div class="scan-line animate-scan"></div>
-	
-	<div class="space-y-4">
-		<!-- Terminal header -->
-		<div class="terminal-header">
-			<div class="terminal-dot bg-danger-500"></div>
-			<div class="terminal-dot bg-warning-500"></div>
-			<div class="terminal-dot bg-success-500"></div>
-			<span class="ml-auto">{goal.category}.goal</span>
+<a
+	href="/goals/{goal.id}"
+	class="plate grain block p-5 group transition-all duration-150 relative overflow-hidden
+		hover:border-torch-400/40 hover:-translate-y-0.5 ignite-item"
+	style="--ignite-delay: {index * 0.07}s"
+>
+	<!-- heat edge: the bar stock's glowing face -->
+	<div
+		class="absolute left-0 top-0 bottom-0 w-[3px] {heatClass(goal.progress)}"
+		style="background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
+			box-shadow: 0 0 8px var(--hb-glow)"
+	></div>
+
+	<div class="flex items-start justify-between gap-4 pl-2">
+		<div class="flex-1 min-w-0">
+			<div class="flex items-center gap-2 mb-1.5">
+				<span class="stamp">№ {String(index + 1).padStart(2, '0')}</span>
+				<Badge variant={state.variant} size="sm" pulse={goal.status === 'active'}>{state.label}</Badge>
+			</div>
+			<h3 class="font-display font-semibold text-lg text-ink leading-snug group-hover:text-torch-200 transition-colors">
+				{goal.title}
+			</h3>
+			<p class="text-sm text-smoke mt-1 line-clamp-2">{goal.description}</p>
 		</div>
 
-		<!-- Header -->
-		<div class="flex items-start justify-between gap-4">
-			<div class="flex-1 min-w-0">
-				<div class="flex items-center gap-2 mb-2">
-					<span class="text-2xl">{categoryIcons[goal.category] || '🎯'}</span>
-					<Badge variant={statusVariant} size="sm" pulse={goal.status === 'active'}>
-						{goal.status}
-					</Badge>
-				</div>
-				<h3 class="text-lg font-semibold text-gray-100 mb-1 truncate group-hover:text-neon-400 transition-colors font-mono">
-					{goal.title}
-				</h3>
-				<p class="text-sm text-gray-400 line-clamp-2 font-mono">
-					{goal.description}
-				</p>
+		<!-- Temperature readout -->
+		<div class="shrink-0 text-right">
+			<div class="font-display font-bold text-3xl mono-num {goal.progress >= 60 ? 'text-heat-amber text-glow-heat' : 'text-torch-300'}">
+				{Math.round(goal.progress)}<span class="text-sm text-smoke">%</span>
 			</div>
-			
-			<!-- Progress Circle -->
-			<div class="flex-shrink-0">
-				<div class="relative w-16 h-16">
-					<svg class="transform -rotate-90 w-16 h-16">
-						<circle
-							cx="32"
-							cy="32"
-							r="28"
-							stroke="currentColor"
-							stroke-width="3"
-							fill="none"
-							class="text-dark-bg-tertiary"
-						/>
-						<circle
-							cx="32"
-							cy="32"
-							r="28"
-							stroke="currentColor"
-							stroke-width="3"
-							fill="none"
-							stroke-dasharray="{2 * Math.PI * 28}"
-							stroke-dashoffset="{2 * Math.PI * 28 * (1 - goal.progress / 100)}"
-							class="text-neon-400 transition-all duration-500"
-							stroke-linecap="round"
-							style="filter: drop-shadow(0 0 5px rgba(94, 255, 0, 0.5));"
-						/>
-					</svg>
-					<div class="absolute inset-0 flex items-center justify-center">
-						<span class="text-sm font-bold text-neon-400 font-mono">
-							{Math.round(goal.progress)}%
-						</span>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- Progress Bar -->
-		<ProgressBar 
-			value={goal.progress} 
-			variant={goal.progress > 75 ? 'success' : goal.progress > 25 ? 'neon' : 'danger'}
-			glow={true}
-		/>
-
-		<!-- Footer -->
-		<div class="flex items-center justify-between text-xs font-mono text-gray-500">
-			{#if goal.dueDate}
-				<div class="flex items-center gap-1">
-					<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-					</svg>
-					<span>{formatDate(goal.dueDate)}</span>
-				</div>
-			{/if}
-			
-			{#if goal.lastUpdate}
-				<div class="flex items-center gap-1">
-					<div class="w-1.5 h-1.5 rounded-full bg-neon-400 animate-pulse"></div>
-					<span>updated {formatDate(goal.lastUpdate)}</span>
-				</div>
-			{/if}
+			<div class="stamp mt-0.5">{goal.category}</div>
 		</div>
 	</div>
-</Card>
+
+	<div class="mt-4 pl-2">
+		<ProgressBar value={goal.progress} size="sm" />
+	</div>
+
+	<div class="mt-3 pl-2 flex items-center justify-between stamp">
+		{#if goal.dueDate}
+			<span>quench by {formatDate(goal.dueDate)}</span>
+		{:else}
+			<span></span>
+		{/if}
+		{#if goal.lastUpdate}
+			<span class="text-ash">{formatLastStrike(goal.lastUpdate)}</span>
+		{/if}
+	</div>
+</a>

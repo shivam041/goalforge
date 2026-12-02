@@ -1,41 +1,63 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 
-	type Variant = 'terminal' | 'elevated' | 'minimal';
+	type Variant = 'plate' | 'inset' | 'bare' | 'heat';
+	type Padding = 'none' | 'sm' | 'md' | 'lg';
 
 	interface Props {
 		variant?: Variant;
+		padding?: Padding;
+		rivets?: boolean;
 		hoverable?: boolean;
 		class?: string;
 		onclick?: (e: MouseEvent) => void;
+		onkeydown?: (e: KeyboardEvent) => void;
 		children: Snippet;
 	}
 
 	let {
-		variant = 'terminal',
+		variant = 'plate',
+		padding = 'md',
+		rivets = false,
 		hoverable = false,
 		class: className = '',
 		onclick,
+		onkeydown,
 		children
 	}: Props = $props();
 
-	const variantClasses = $derived({
-		terminal: 'terminal-card',
-		elevated: 'terminal-card-elevated',
-		minimal: 'bg-dark-bg-secondary/50 border border-gray-800/50 rounded-lg p-6'
-	}[variant]);
+	const base = $derived(
+		{
+			plate: 'plate',
+			inset: 'plate-inset',
+			bare: '',
+			heat: 'plate heat-glow'
+		}[variant]
+	);
 
-	const hoverClasses = $derived(hoverable ? 'hover-glow hover:border-neon-400/30 cursor-pointer transition-all duration-300' : '');
-	
-	const classes = $derived(`${variantClasses} ${hoverClasses} ${className}`);
+	const pad = $derived(
+		{ none: '', sm: 'p-4', md: 'p-6', lg: 'p-8' }[padding]
+	);
 </script>
 
 {#if onclick}
-	<button class={classes} onclick={onclick} type="button">
+	<div
+		role="button"
+		tabindex="0"
+		class="{base} {rivets ? 'plate-rivets' : ''} {pad} {hoverable
+			? 'hover:border-torch-400/40 transition-colors cursor-pointer'
+			: ''} {className}"
+		{onclick}
+		{onkeydown}
+	>
 		{@render children()}
-	</button>
+	</div>
 {:else}
-	<div class={classes}>
+	<div
+		class="{base} {rivets ? 'plate-rivets' : ''} {pad} {hoverable
+			? 'hover:border-torch-400/40 transition-colors'
+			: ''} {className}"
+	>
 		{@render children()}
 	</div>
 {/if}
