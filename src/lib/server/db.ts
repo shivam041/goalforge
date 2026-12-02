@@ -191,18 +191,18 @@ function seed(d: Database.Database) {
 			'2027-12-31', '2027-01-01', now, now, null
 		);
 		const monthPicks = [
-			"AI local markdown knowledge-graph explorer: learn solving a Rubik's cube under 2 minutes",
-			'ESP32 plant moisture tweeter ($10 sensor): learn cardistry',
-			'WASM retro audio synthesizer toy: learn reading sheet music',
-			'Terminal-based multiplayer ASCII chess client: learn touch typing at 90wpm',
-			'Generative SVG topological map art generator: learn sketching portraits',
-			'Raspberry Pi Zero home air-quality dashboard ($15 board): learn lock picking',
-			'Local LLM prompt playground CLI: learn juggling',
-			'Browser-based physics sandbox for fluid dynamics: learn a chess-opening repertoire',
-			'Open-source podcast RSS feed scraper: learn conversational phrases in a new language',
-			'Hacktoberfest CLI issue finder: learn a magic trick',
-			'Zero-dependency SQLite personal CRM: learn a signature dish',
-			'Advent of Code parallel solver visualizer: learn morse code'
+			'Local-first markdown journal search engine with fuzzy matching: learn speed reading',
+			'ESP32 ambient room temperature and humidity logger ($10 sensor): learn meditation and breathwork',
+			'Browser-based interactive solar system gravity simulator: learn sketching and visual note-taking',
+			'CLI Pomodoro timer with desktop notifications and sound: learn proper running form',
+			'SVG custom QR code art generator with gradient fills: learn knife skills and a signature dish',
+			'Raspberry Pi Pico retro digital stopwatch ($9 board): learn conversational phrases in a new language',
+			'Browser-based HTML5 canvas particle fountain toy: learn photography composition',
+			'Local SQLite personal expense tracker web app: learn personal-finance and investing literacy',
+			'Open-source CLI password generator and strength evaluator: learn touch typing at 90wpm',
+			'Hacktoberfest local issue tracker dashboard with filters: learn public speaking',
+			'Zero-dependency HTML5 periodic table explorer: learn basic first aid and CPR',
+			'Advent of Code interactive snowflake fractal visualizer: learn reading sheet music'
 		];
 		monthPicks.forEach((pick, i) => {
 			insMs.run(uid(), g3, `Month ${i + 1} — ${pick}`, 0, `2027-${String(i + 1).padStart(2, '0')}-28`, null, i);
