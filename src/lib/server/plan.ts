@@ -137,10 +137,14 @@ alike. Everything must be free to build or need only cheap hardware (Raspberry P
 a $30 sensor — name it in the title when hardware is involved). Nothing requiring subscriptions,
 paid APIs, cloud credits, or expensive gear.
 
-Skills: the skill does NOT have to be about coding — it can be absolutely anything worth a month of
-practice: a language, lock picking, sourdough, cardistry, freediving breath-holds, Go (the game),
-soldering, astrophotography, juggling, chess openings, calligraphy, calisthenics moves. Match it to
-the project when that makes the pair better; otherwise pick whatever is most interesting that month.
+Skills: the skill is a TALENT — a real-world ability you could demonstrate to another person at the
+end of the month, not a tech topic. It must NOT be a programming language, framework, protocol, API,
+or software concept — those are banned as skills (the project already exercises tech). Think:
+cardistry, juggling, lock picking, solving a Rubik's cube under 2 minutes, a magic trick, touch
+typing at 90wpm, a chess-opening repertoire, reading sheet music, a handstand, conversational
+phrases in a new language, morse code, identifying birds, a signature dish, sketching portraits,
+perfect free-throw form, memory-palace technique. The test: could you show it to a friend?
+"WebSockets" fails, "juggling" passes. Reachable to a showable level in one month.
 
 Weight the picks: most of all make them genuinely interesting; then what is popular or seasonal
 that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January,
