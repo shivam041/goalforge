@@ -4,7 +4,7 @@
 	import ProgressBar from '#lib/components/ui/ProgressBar.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
-	import { heatClass, heatLabel, countup } from '#lib/forge/sparks.ts';
+	import { heatClass, heatLabel, countup, fmtDay, parseDay } from '#lib/forge/sparks.ts';
 	import { CATEGORIES } from '#lib/forge/types.ts';
 	import type { ActionData, PageData } from './$types';
 
@@ -29,7 +29,7 @@
 	const maxHistory = $derived(Math.max(1, ...goal.history.map((p) => p.value)));
 	const remaining = $derived(goal.target !== null ? goal.target - goal.current : 100 - goal.progress);
 	const monthsLeft = $derived(
-		goal.dueDate ? Math.max(0, Math.round((new Date(goal.dueDate).getTime() - Date.now()) / (86400000 * 30.4))) : null
+		goal.dueDate ? Math.max(0, Math.round((parseDay(goal.dueDate).getTime() - Date.now()) / (86400000 * 30.4))) : null
 	);
 
 	const fmt = (v: number) =>
@@ -42,8 +42,8 @@
 			out.push({ kind: 'quenched', tone: 'cool', text: 'This bar is off the anvil — the temper held. Name the next workpiece.' });
 		} else {
 			if (goal.dueDate) {
-				const days = Math.round((new Date(goal.dueDate).getTime() - Date.now()) / 86400000);
-				const elapsed = Math.max(1, (Date.now() - new Date(goal.startDate).getTime()) / 86400000);
+				const days = Math.round((parseDay(goal.dueDate).getTime() - Date.now()) / 86400000);
+				const elapsed = Math.max(1, (Date.now() - parseDay(goal.startDate).getTime()) / 86400000);
 				const pace = (goal.progress / elapsed) * days;
 				if (pace + goal.progress >= 100) {
 					out.push({ kind: 'ahead of heat', tone: 'torch', text: `At this pace the quench lands inside ${days} days — you're holding the temperature.` });
@@ -102,9 +102,9 @@
 				<p class="text-smoke mt-4 max-w-[52ch] leading-relaxed">{goal.description}</p>
 			{/if}
 			<div class="flex flex-wrap gap-x-8 gap-y-2 mt-6 datum-label">
-				<span>first heat {new Date(goal.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+				<span>first heat {fmtDay(goal.startDate)}</span>
 				{#if goal.dueDate}
-					<span class="text-heat-amber">quench by {new Date(goal.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+					<span class="text-heat-amber">quench by {fmtDay(goal.dueDate)}</span>
 				{/if}
 				{#if goal.status === 'paused'}
 					<span class="text-quench">out of the fire</span>
@@ -132,7 +132,7 @@
 		<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6 sm:gap-8 pl-4">
 			<div>
 				<p class="datum-label mb-2">accumulated</p>
-				<p class="font-display font-bold text-2xl sm:text-4xl text-ink mono-num"><span use:countup={goal.current}>0</span>{goal.unit === '$' ? '' : ` ${goal.unit}`}</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-ink mono-num">{goal.unit === '$' ? '$' : ''}<span use:countup={goal.current}>0</span>{goal.unit && goal.unit !== '$' && goal.unit !== '%' ? ` ${goal.unit}` : ''}</p>
 				{#if goal.target !== null}
 					<p class="datum-label mt-1.5">of {fmt(goal.target)}</p>
 				{:else}
@@ -206,8 +206,8 @@
 								</form>
 								<h4 class="font-display font-medium text-lg {m.completed ? 'text-smoke line-through decoration-iron-500' : 'text-ink'}">{m.title}</h4>
 								<span class="datum-label ml-auto shrink-0">
-									{#if m.completed && m.completedAt}struck {new Date(m.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-									{:else if m.targetDate}target {new Date(m.targetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{/if}
+									{#if m.completed && m.completedAt}struck {fmtDay(m.completedAt, { month: 'short', day: 'numeric' })}
+									{:else if m.targetDate}target {fmtDay(m.targetDate, { month: 'short', day: 'numeric' })}{/if}
 								</span>
 							</div>
 						{/each}
@@ -234,7 +234,7 @@
 								<input type="checkbox" checked={item.completed} onchange={(e) => e.currentTarget.closest('form')?.requestSubmit()} class="w-4 h-4 translate-y-0.5 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
 								<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-amber transition-colors">{item.title}</p>
 								{#if item.dueDate}
-									<span class="datum-label ml-auto shrink-0">due {new Date(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+									<span class="datum-label ml-auto shrink-0">due {fmtDay(item.dueDate, { month: 'short', day: 'numeric' })}</span>
 								{/if}
 							</label>
 						</form>

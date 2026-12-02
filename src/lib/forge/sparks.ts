@@ -57,6 +57,19 @@ export function heatLabel(progress: number): string {
 	return 'cold stock';
 }
 
+/**
+ * Date-only strings ('2027-03-01') parse as UTC midnight in JS and display
+ * one day early in western timezones — read them as UTC noon instead.
+ */
+export function parseDay(d: string): Date {
+	return new Date(d.includes('T') ? d : `${d}T12:00:00.000Z`);
+}
+
+export function fmtDay(d: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
+	if (!d) return '';
+	return parseDay(d).toLocaleDateString('en-US', opts ?? { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 /** Number ticker — counts a figure up on mount. Usage: use:countup={75} */
 export function countup(node: HTMLElement, to: number) {
 	const dur = 900;

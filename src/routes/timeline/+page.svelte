@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import { CATEGORIES, type TimelineEvent } from '#lib/forge/types.ts';
+	import { parseDay } from '#lib/forge/sparks.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -22,15 +23,15 @@
 	);
 
 	const now = new Date();
-	const futureEvents = $derived(filteredEvents.filter(e => new Date(e.date) > now));
-	const pastEvents = $derived(filteredEvents.filter(e => new Date(e.date) <= now));
+	const futureEvents = $derived(filteredEvents.filter(e => parseDay(e.date) > now));
+	const pastEvents = $derived(filteredEvents.filter(e => parseDay(e.date) <= now));
 
 	function formatDate(dateStr: string) {
-		return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+		return parseDay(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 	}
 
 	function getRelativeTime(dateStr: string) {
-		const days = Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000);
+		const days = Math.ceil((parseDay(dateStr).getTime() - Date.now()) / 86400000);
 		if (days === 0) return 'today';
 		if (days === 1) return 'tomorrow';
 		if (days === -1) return 'yesterday';

@@ -186,7 +186,6 @@ function seed(d: Database.Database) {
 		[[10, '2026-08-30'], [20, '2026-09-30'], [32, '2026-10-31'], [45, '2026-11-29']
 		].forEach((s) => insStrike.run(uid(), g2, s[0], '', t(s[1] as string)));
 		stamp('goal-created', 'Marathon heat ignited', 'Sub-4-hour target set', g2, t('2026-08-15'));
-		stamp('milestone', '20-mile long run', 'Longest training run before the marathon', g2, t('2026-12-05'));
 
 		// Goal 3 — Spanish (going cold)
 		const g3 = uid();

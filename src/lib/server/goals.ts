@@ -21,8 +21,13 @@ const COLD_AFTER_DAYS = 5;
 
 function lastActivity(goalId: string): string {
 	const r = db()
-		.prepare('SELECT MAX(created_at) AS at FROM activity WHERE goal_id = ?')
-		.get(goalId) as { at: string | null } | undefined;
+		.prepare(
+			`SELECT MAX(at) AS at FROM (
+				SELECT created_at AS at FROM activity WHERE goal_id = ?
+				UNION ALL SELECT created_at FROM strikes WHERE goal_id = ?
+			)`
+		)
+		.get(goalId, goalId) as { at: string | null } | undefined;
 	return r?.at || '';
 }
 
@@ -271,7 +276,7 @@ export function timeline(): TimelineEvent[] {
 		.all() as Row[];
 	const futureEvents: TimelineEvent[] = upcoming.map((m) => ({
 		id: `ms-${m.id}`,
-		date: `${m.target_date}T00:00:00.000Z`,
+		date: `${m.target_date}T12:00:00.000Z`,
 		type: 'milestone',
 		title: m.title as string,
 		description: `Hammer due on ${(m.goal_title as string) || 'the workpiece'}`,

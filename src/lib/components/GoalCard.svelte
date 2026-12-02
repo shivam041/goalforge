@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { heatClass, heatLabel, countup } from '#lib/forge/sparks.ts';
+	import { heatClass, heatLabel, countup, parseDay } from '#lib/forge/sparks.ts';
 
 	interface Goal {
 		id: string;
@@ -31,7 +31,7 @@
 
 	function formatDate(dateStr?: string) {
 		if (!dateStr) return '';
-		const days = Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000);
+		const days = Math.ceil((parseDay(dateStr).getTime() - Date.now()) / 86400000);
 		if (days === 0) return 'today';
 		if (days === 1) return '1d';
 		if (days > 0 && days < 7) return `${days}d`;
@@ -42,7 +42,7 @@
 
 	function formatLastStrike(dateStr?: string) {
 		if (!dateStr) return '';
-		const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+		const days = Math.floor((Date.now() - parseDay(dateStr).getTime()) / 86400000);
 		if (days <= 0) return 'struck today';
 		if (days === 1) return 'struck 1d ago';
 		if (days < 30) return `struck ${days}d ago`;
