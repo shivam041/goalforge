@@ -159,7 +159,7 @@ function seed(d: Database.Database) {
 		insGoal.run(
 			g1, 'Save $15,000', 'Build the full savings stack by year end',
 			'finance', 'active', 0, 0, 15000, '$',
-			'2027-12-31', '2026-12-02', now, now, null
+			'2027-12-31', '2027-01-01', now, now, null
 		);
 		[['Save $5,000', '2027-04-01'], ['Save $10,000', '2027-08-01'], ['Save $15,000', '2027-12-31']]
 			.forEach((m, i) => insMs.run(uid(), g1, m[0], 0, m[1], null, i));
@@ -174,7 +174,7 @@ function seed(d: Database.Database) {
 		insGoal.run(
 			g2, 'Run a half marathon', 'Build up to 21.1km and race it',
 			'health', 'active', 0, 0, 100, '%',
-			'2027-10-15', '2026-12-02', now, now, null
+			'2027-10-15', '2027-01-01', now, now, null
 		);
 		[['Run 5K comfortably', '2027-02-01'], ['Run 10K', '2027-04-15'], ['15K long run', '2027-07-01'], ['Race day — 21.1km', '2027-10-15']]
 			.forEach((m, i) => insMs.run(uid(), g2, m[0], 0, m[1], null, i));
@@ -188,7 +188,7 @@ function seed(d: Database.Database) {
 			g3, 'Ship a project and master a skill every month',
 			'Twelve builds, twelve skills — one of each per month through 2027',
 			'career', 'active', 0, 0, 12, 'months',
-			'2027-12-31', '2026-12-02', now, now, null
+			'2027-12-31', '2027-01-01', now, now, null
 		);
 		for (let m = 1; m <= 12; m++) {
 			insMs.run(uid(), g3, `Month ${m} — one build shipped, one skill learned`, 0, `2027-${String(m).padStart(2, '0')}-28`, null, m - 1);
@@ -203,7 +203,7 @@ function seed(d: Database.Database) {
 			g4, 'Grow Instagram — photography & video',
 			'Become a good photographer and videographer; grow the account through consistent posting',
 			'creativity', 'active', 0, 0, 1000, 'followers',
-			'2027-12-31', '2026-12-02', now, now, null
+			'2027-12-31', '2027-01-01', now, now, null
 		);
 		[['First 100 followers', '2027-03-01'], ['500 followers', '2027-07-01'], ['1,000 followers', '2027-12-31']]
 			.forEach((m, i) => insMs.run(uid(), g4, m[0], 0, m[1], null, i));
