@@ -191,18 +191,18 @@ function seed(d: Database.Database) {
 			'2027-12-31', '2027-01-01', now, now, null
 		);
 		const monthPicks = [
-			'AI local markdown knowledge-graph explorer: learn Go (the game)',
-			'ESP32 plant moisture tweeter ($10 sensor): learn soldering',
-			'WASM retro audio synthesizer toy: learn WebAssembly',
-			'Terminal-based multiplayer ASCII chess client: learn WebSockets',
-			'Generative SVG topological map art generator: learn parametric design',
-			'Raspberry Pi Zero home air-quality dashboard ($15 board): learn MQTT protocol',
-			'Local LLM prompt playground CLI: learn Rust',
-			'Browser-based physics sandbox for fluid dynamics: learn WebGL',
-			'Open-source podcast RSS feed scraper: learn Python asyncio',
-			'Hacktoberfest CLI issue finder: learn Elixir',
-			'Zero-dependency SQLite personal CRM: learn SQL window functions',
-			'Advent of Code parallel solver visualizer: learn Zig'
+			"AI local markdown knowledge-graph explorer: learn solving a Rubik's cube under 2 minutes",
+			'ESP32 plant moisture tweeter ($10 sensor): learn cardistry',
+			'WASM retro audio synthesizer toy: learn reading sheet music',
+			'Terminal-based multiplayer ASCII chess client: learn touch typing at 90wpm',
+			'Generative SVG topological map art generator: learn sketching portraits',
+			'Raspberry Pi Zero home air-quality dashboard ($15 board): learn lock picking',
+			'Local LLM prompt playground CLI: learn juggling',
+			'Browser-based physics sandbox for fluid dynamics: learn a chess-opening repertoire',
+			'Open-source podcast RSS feed scraper: learn conversational phrases in a new language',
+			'Hacktoberfest CLI issue finder: learn a magic trick',
+			'Zero-dependency SQLite personal CRM: learn a signature dish',
+			'Advent of Code parallel solver visualizer: learn morse code'
 		];
 		monthPicks.forEach((pick, i) => {
 			insMs.run(uid(), g3, `Month ${i + 1} — ${pick}`, 0, `2027-${String(i + 1).padStart(2, '0')}-28`, null, i);
