@@ -1,0 +1,18 @@
+id: goalforge
+name: GoalForge
+tier: fun
+runtime: container
+port: 5175
+health: /api/health
+memory_mb: 256
+theme: ./theme.json
+auth: { probe: /api/ping, sso: true }
+events: []
+tools:
+  read: []
+  mutate: []
+backup: []
+needs: []
+build:
+  command: npm run build
+  start: npm run start
