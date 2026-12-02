@@ -4,6 +4,7 @@
 
 	interface Props {
 		type?: InputType;
+		name?: string;
 		value?: string | number;
 		placeholder?: string;
 		label?: string;
@@ -17,6 +18,7 @@
 
 	let {
 		type = 'text',
+		name = '',
 		value = $bindable(''),
 		placeholder = '',
 		label = '',
@@ -41,6 +43,7 @@
 
 	<input
 		id={uid}
+		{name}
 		{type}
 		bind:value
 		{placeholder}

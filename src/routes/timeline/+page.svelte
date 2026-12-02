@@ -1,40 +1,21 @@
 <script lang="ts">
 	import Badge from '#lib/components/ui/Badge.svelte';
+	import { CATEGORIES, type TimelineEvent } from '#lib/forge/types.ts';
+	import type { PageData } from './$types';
 
-	interface TimelineEvent {
-		id: string;
-		date: string;
-		type: 'goal-created' | 'milestone' | 'progress' | 'completion' | 'insight';
-		title: string;
-		description: string;
-		goalId?: string;
-		goalTitle?: string;
-		category?: string;
-	}
+	let { data }: { data: PageData } = $props();
 
-	const events: TimelineEvent[] = [
-		{ id: '1', date: '2027-03-01', type: 'milestone', title: 'Emergency fund quench', description: 'Complete the $10,000 emergency fund workpiece', goalId: '1', goalTitle: 'Save $10,000 Emergency Fund', category: 'finance' },
-		{ id: '2', date: '2026-12-15', type: 'milestone', title: 'Spanish unit 5', description: 'Complete unit 5 of the Spanish course', goalId: '3', goalTitle: 'Learn Spanish', category: 'learning' },
-		{ id: '3', date: '2026-12-05', type: 'milestone', title: '20-mile long run', description: 'Longest training run before the marathon', goalId: '2', goalTitle: 'Run Marathon', category: 'health' },
-		{ id: '4', date: '2026-12-01', type: 'insight', title: 'Temper reading', description: 'Monthly assay suggests adding a creativity heat', category: 'personal' },
-		{ id: '5', date: '2026-11-30', type: 'progress', title: 'Savings strike', description: 'Reached 75% of the emergency fund', goalId: '1', goalTitle: 'Save $10,000 Emergency Fund', category: 'finance' },
-		{ id: '6', date: '2026-11-25', type: 'progress', title: 'Marathon heat', description: 'Completed week 12 of the training plan', goalId: '2', goalTitle: 'Run Marathon', category: 'health' },
-		{ id: '7', date: '2026-10-01', type: 'completion', title: 'Get Fit — quenched', description: 'Reached target weight and body composition', goalId: '6', goalTitle: 'Get Fit', category: 'health' },
-		{ id: '8', date: '2026-09-15', type: 'milestone', title: 'Side project launch', description: 'Beta launch of the SaaS workpiece', goalId: '4', goalTitle: 'Launch Side Project', category: 'career' },
-		{ id: '9', date: '2026-08-01', type: 'milestone', title: 'First savings strike', description: 'Saved the first $2,500', goalId: '1', goalTitle: 'Save $10,000 Emergency Fund', category: 'finance' },
-		{ id: '10', date: '2026-06-01', type: 'goal-created', title: 'Emergency fund entered the fire', description: 'Started the journey to financial security', goalId: '1', goalTitle: 'Save $10,000 Emergency Fund', category: 'finance' },
-	];
+	const events: TimelineEvent[] = $derived(data.events);
 
 	const typeStamp: Record<TimelineEvent['type'], { label: string; variant: 'torch' | 'heat' | 'cool' | 'straw' | 'cold' }> = {
 		'goal-created': { label: 'ignited', variant: 'torch' },
 		milestone: { label: 'struck', variant: 'heat' },
 		progress: { label: 'heat rose', variant: 'straw' },
 		completion: { label: 'quenched', variant: 'cool' },
-		insight: { label: 'assay', variant: 'cold' },
 	};
 
 	let selectedCategory = $state<string>('all');
-	const categories = ['all', 'health', 'finance', 'career', 'learning', 'creativity', 'personal'];
+	const categories = ['all', ...CATEGORIES];
 
 	const filteredEvents = $derived(
 		selectedCategory === 'all' ? events : events.filter(e => e.category === selectedCategory)

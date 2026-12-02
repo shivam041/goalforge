@@ -11,8 +11,8 @@ events: []
 tools:
   read: []
   mutate: []
-backup: []
-needs: []
+backup: [data/goalforge.db]
+needs: [reservoir]
 build:
   command: npm run build
   start: npm run start

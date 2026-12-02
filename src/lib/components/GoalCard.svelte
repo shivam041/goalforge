@@ -8,8 +8,8 @@
 		progress: number;
 		status: 'active' | 'paused' | 'completed' | 'at-risk';
 		category: string;
-		dueDate?: string;
-		lastUpdate?: string;
+		dueDate?: string | null;
+		lastUpdate?: string | null;
 	}
 
 	interface Props {

@@ -3,21 +3,26 @@
 	import GoalCard from '#lib/components/GoalCard.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import { CATEGORIES } from '#lib/forge/types.ts';
+	import type { ActionData, PageData } from './$types';
+
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let searchQuery = $state('');
-	let selectedFilter = $state<'all' | 'active' | 'paused' | 'completed'>('all');
+	let selectedFilter = $state<'all' | 'active' | 'paused' | 'completed' | 'at-risk'>('all');
 	let selectedCategory = $state<string>('all');
+	let showForge = $state(false);
+	let forgeTitle = $state('');
+	let forgeCategory = $state('personal');
 
-	const goals = [
-		{ id: '1', title: 'Save $10,000 Emergency Fund', description: 'Build financial security with a fully-funded emergency fund', progress: 75, status: 'active' as const, category: 'finance', dueDate: '2027-03-01', lastUpdate: '2026-11-30' },
-		{ id: '2', title: 'Run Marathon', description: 'Complete first full marathon in under 4 hours', progress: 45, status: 'active' as const, category: 'health', dueDate: '2027-05-15', lastUpdate: '2026-11-29' },
-		{ id: '3', title: 'Learn Spanish', description: 'Achieve conversational fluency in Spanish', progress: 30, status: 'at-risk' as const, category: 'learning', dueDate: '2027-06-30', lastUpdate: '2026-11-25' },
-		{ id: '4', title: 'Launch Side Project', description: 'Build and ship a SaaS product', progress: 60, status: 'active' as const, category: 'career', dueDate: '2027-04-01', lastUpdate: '2026-11-28' },
-		{ id: '5', title: 'Read 24 Books', description: 'Read 2 books per month throughout the year', progress: 20, status: 'paused' as const, category: 'learning', dueDate: '2027-12-31', lastUpdate: '2026-11-20' },
-		{ id: '6', title: 'Get Fit', description: 'Reach target weight and body composition', progress: 100, status: 'completed' as const, category: 'health', dueDate: '2026-10-01', lastUpdate: '2026-10-01' },
-	];
+	$effect(() => {
+		if (form?.values?.title) forgeTitle = form.values.title;
+		if (form?.values?.category) forgeCategory = form.values.category;
+	});
 
-	const categories = ['all', 'health', 'finance', 'career', 'learning', 'creativity', 'relationships', 'personal'];
+	const goals = $derived(data.goals);
+	const categories = ['all', ...CATEGORIES];
 
 	const filteredGoals = $derived(
 		goals.filter(goal => {
@@ -32,6 +37,7 @@
 	const statusCounts = $derived({
 		all: goals.length,
 		active: goals.filter(g => g.status === 'active').length,
+		atRisk: goals.filter(g => g.status === 'at-risk').length,
 		paused: goals.filter(g => g.status === 'paused').length,
 		completed: goals.filter(g => g.status === 'completed').length,
 	});
@@ -39,9 +45,16 @@
 	const racks = $derived([
 		{ key: 'all' as const, label: 'all stock', count: statusCounts.all },
 		{ key: 'active' as const, label: 'in the fire', count: statusCounts.active },
+		{ key: 'at-risk' as const, label: 'losing heat', count: statusCounts.atRisk },
 		{ key: 'paused' as const, label: 'cooling', count: statusCounts.paused },
 		{ key: 'completed' as const, label: 'quenched', count: statusCounts.completed },
 	]);
+
+	function pickTemplate(name: string, category: string) {
+		forgeTitle = name;
+		forgeCategory = category;
+		showForge = true;
+	}
 
 	const templates = [
 		{ name: 'Build a savings stack', blurb: 'Automated transfers, escalating contributions toward a hard number', category: 'finance' },
@@ -56,7 +69,7 @@
 <div class="max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-10">
 	<header class="datum mb-10">
 		<span class="datum-label"><strong>stock rack</strong> · {filteredGoals.length} of {goals.length} workpieces</span>
-		<span class="ml-auto"><Button variant="heat" size="sm" href="#idea-bin">+ forge a new heat</Button></span>
+		<span class="ml-auto"><Button variant="heat" size="sm" onclick={() => { forgeTitle = ''; forgeCategory = 'personal'; showForge = true; }}>+ forge a new heat</Button></span>
 	</header>
 
 	<h1 class="display-page text-ink mb-10">
@@ -122,6 +135,7 @@
 		<div class="grid md:grid-cols-2">
 			{#each templates as t, i}
 				<button
+					onclick={() => pickTemplate(t.name, t.category)}
 					class="group relative py-6 pr-4 text-left border-b border-white/[0.08] {i % 2 === 0 ? 'md:border-r md:pr-8' : 'md:pl-8'} transition-colors duration-300 hover:bg-white/[0.02] ignite-item"
 					style="--ignite-delay: {i * 0.06}s"
 				>
@@ -137,3 +151,46 @@
 		</div>
 	</section>
 </div>
+
+<!-- Forge a new heat -->
+<Modal bind:open={showForge} title="Forge a new heat" size="lg">
+	<form method="POST" action="?/create" class="space-y-4">
+		<div class="grid sm:grid-cols-2 gap-4">
+			<div class="sm:col-span-2">
+				<Input label="Workpiece" name="title" bind:value={forgeTitle} placeholder="Ship the first paid release" required />
+			</div>
+			<div class="sm:col-span-2">
+				<label class="block">
+					<span class="datum-label block mb-1.5">description</span>
+					<textarea name="description" rows="2" class="input w-full resize-none" placeholder="What does quenched look like?">{form?.values?.description ?? ''}</textarea>
+				</label>
+			</div>
+			<label class="block">
+				<span class="datum-label block mb-1.5">band</span>
+				<select name="category" bind:value={forgeCategory} class="input w-full capitalize">
+					{#each CATEGORIES as c}
+						<option value={c} class="capitalize">{c}</option>
+					{/each}
+				</select>
+			</label>
+			<div class="grid grid-cols-2 gap-4">
+				<Input label="target" name="target" type="number" value={form?.values?.target ?? ''} placeholder="10000" />
+				<Input label="unit" name="unit" value={form?.values?.unit ?? ''} placeholder="$ · % · mi · books" />
+			</div>
+			<Input label="quench by" name="dueDate" value={form?.values?.dueDate ?? ''} placeholder="2027-03-01" />
+			<div class="sm:col-span-2">
+				<label class="block">
+					<span class="datum-label block mb-1.5">hammer falls — one per line, optional</span>
+					<textarea name="milestones" rows="3" class="input w-full resize-none font-mono text-xs" placeholder="Save $2,500&#10;Save $5,000"></textarea>
+				</label>
+			</div>
+		</div>
+		{#if form?.createError}
+			<p class="text-sm text-heat-ember">{form.createError}</p>
+		{/if}
+		<div class="flex gap-3 justify-end pt-2">
+			<Button variant="ghost" size="sm" onclick={() => (showForge = false)}>Set it back</Button>
+			<Button variant="heat" size="sm" type="submit">Into the fire</Button>
+		</div>
+	</form>
+</Modal>

@@ -1,74 +1,89 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import Button from '#lib/components/ui/Button.svelte';
-	import Badge from '#lib/components/ui/Badge.svelte';
 	import ProgressBar from '#lib/components/ui/ProgressBar.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import { heatClass, heatLabel, countup } from '#lib/forge/sparks.ts';
+	import { CATEGORIES } from '#lib/forge/types.ts';
+	import type { ActionData, PageData } from './$types';
 
-	const goal = {
-		id: '1',
-		title: 'Save $10,000 Emergency Fund',
-		description: 'Build financial security with a fully-funded emergency fund by saving consistently each month',
-		progress: 75,
-		status: 'active' as const,
-		category: 'finance',
-		dueDate: '2027-03-01',
-		startDate: '2026-06-01',
-		currentAmount: 7500,
-		targetAmount: 10000,
-	};
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	const milestones = [
-		{ id: 1, title: 'Save $2,500', completed: true, date: '2026-08-01', progress: 100 },
-		{ id: 2, title: 'Save $5,000', completed: true, date: '2026-10-01', progress: 100 },
-		{ id: 3, title: 'Save $7,500', completed: true, date: '2026-11-30', progress: 100 },
-		{ id: 4, title: 'Save $10,000', completed: false, date: '2027-03-01', progress: 0 },
-	];
-
-	const actionItems = [
-		{ id: 1, title: 'Set up automatic transfer of $400/month', completed: true, dueDate: '2026-06-15' },
-		{ id: 2, title: 'Open high-yield savings account', completed: true, dueDate: '2026-06-20' },
-		{ id: 3, title: 'Review and reduce monthly subscriptions', completed: true, dueDate: '2026-07-01' },
-		{ id: 4, title: 'Increase savings to $450/month', completed: false, dueDate: '2026-12-15' },
-		{ id: 5, title: 'Review progress and adjust if needed', completed: false, dueDate: '2027-01-01' },
-	];
-
-	const aiConversations = [
-		{ id: 1, role: 'assistant', message: 'Great progress! You\'re ahead of schedule. At this rate, you\'ll reach your goal by February.', timestamp: '2026-11-30' },
-		{ id: 2, role: 'user', message: 'Should I increase my monthly savings?', timestamp: '2026-11-30' },
-		{ id: 3, role: 'assistant', message: 'Based on your current progress, you could increase to $450/month to reach your goal even faster. However, make sure this doesn\'t strain your budget.', timestamp: '2026-11-30' },
-		{ id: 4, role: 'user', message: 'That sounds good. I got a raise so I can afford it.', timestamp: '2026-11-30' },
-		{ id: 5, role: 'assistant', message: 'Excellent! I\'ve added that as an action item. Let me know when you\'ve set it up.', timestamp: '2026-11-30' },
-	];
-
-	const integrations = [
-		{ id: 1, name: 'Plaid Bank Connection', status: 'connected', lastSync: '2 hours ago' },
-	];
-
-	const progressHistory = [
-		{ month: 'Jun', amount: 800 },
-		{ month: 'Jul', amount: 1600 },
-		{ month: 'Aug', amount: 2500 },
-		{ month: 'Sep', amount: 3300 },
-		{ month: 'Oct', amount: 5000 },
-		{ month: 'Nov', amount: 6200 },
-		{ month: 'Dec', amount: 7500 },
-	];
+	const goal = $derived(data.goal);
 
 	let showLogProgress = $state(false);
+	let showEdit = $state(false);
 	let showAIChat = $state(false);
 	let showMelt = $state(false);
-	let newProgressAmount = $state('');
-	let newMessage = $state('');
+	let strikeValue = $state('');
+	let strikeNote = $state('');
+	let chatInput = $state('');
+	let chatSending = $state(false);
+	let chatMessages = $state<{ role: 'user' | 'assistant'; message: string; createdAt: string }[]>([]);
 
-	const maxProgress = $derived(Math.max(...progressHistory.map(p => p.amount)));
+	$effect(() => {
+		chatMessages = data.goal.counsel;
+	});
 
-	const insights = [
-		{ kind: 'ahead of heat', tone: 'torch' as const, text: 'You\'re 2 weeks ahead of your target pace. Keep up the great work!' },
-		{ kind: 'alloy tip', tone: 'cool' as const, text: 'Your high-yield savings account is earning 4.5% APY — an extra $180 of interest this year.' },
-		{ kind: 'next workpiece', tone: 'straw' as const, text: 'Consider a "Home Down Payment" heat next — you\'re building strong savings habits.' },
-	];
+	const maxHistory = $derived(Math.max(1, ...goal.history.map((p) => p.value)));
+	const remaining = $derived(goal.target !== null ? goal.target - goal.current : 100 - goal.progress);
+	const monthsLeft = $derived(
+		goal.dueDate ? Math.max(0, Math.round((new Date(goal.dueDate).getTime() - Date.now()) / (86400000 * 30.4))) : null
+	);
+
+	const fmt = (v: number) =>
+		goal.unit === '$' ? `$${v.toLocaleString()}` : `${v.toLocaleString()}${goal.unit && goal.unit !== '%' ? ` ${goal.unit}` : ''}`;
+
+	const insights = $derived.by(() => {
+		const out: { kind: string; tone: 'torch' | 'cool' | 'straw'; text: string }[] = [];
+		const next = goal.milestones.find((m) => !m.completed);
+		if (goal.status === 'completed') {
+			out.push({ kind: 'quenched', tone: 'cool', text: 'This bar is off the anvil — the temper held. Name the next workpiece.' });
+		} else {
+			if (goal.dueDate) {
+				const days = Math.round((new Date(goal.dueDate).getTime() - Date.now()) / 86400000);
+				const elapsed = Math.max(1, (Date.now() - new Date(goal.startDate).getTime()) / 86400000);
+				const pace = (goal.progress / elapsed) * days;
+				if (pace + goal.progress >= 100) {
+					out.push({ kind: 'ahead of heat', tone: 'torch', text: `At this pace the quench lands inside ${days} days — you're holding the temperature.` });
+				} else {
+					out.push({ kind: 'thin margin', tone: 'straw', text: `${days} days to quench day and the pace projects ~${Math.round(goal.progress + pace)}°. The fire needs more swings.` });
+				}
+			}
+			if (next) {
+				out.push({ kind: 'next hammer fall', tone: 'cool', text: `"${next.title}"${next.targetDate ? ` — due ${next.targetDate}` : ''} is the next strike due.` });
+			}
+			const open = goal.actions.filter((a) => !a.completed);
+			if (open.length) {
+				out.push({ kind: 'on the bench', tone: 'straw', text: `${open.length} action${open.length === 1 ? '' : 's'} open — "${open[0].title}" is first off the tongs.` });
+			}
+		}
+		return out.slice(0, 3);
+	});
+
+	async function sendCounsel() {
+		const message = chatInput.trim();
+		if (!message || chatSending) return;
+		chatSending = true;
+		chatMessages = [...chatMessages, { role: 'user', message, createdAt: new Date().toISOString() }];
+		chatInput = '';
+		try {
+			const res = await fetch(`/api/goals/${goal.id}/counsel`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ message })
+			});
+			const body = (await res.json()) as { reply?: string };
+			if (body.reply) {
+				chatMessages = [...chatMessages, { role: 'assistant', message: body.reply, createdAt: new Date().toISOString() }];
+			}
+		} catch {
+			chatMessages = [...chatMessages, { role: 'assistant', message: 'The line to the reservoir dropped mid-strike. Try again.', createdAt: new Date().toISOString() }];
+		} finally {
+			chatSending = false;
+		}
+	}
 </script>
 
 <div class="max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-10">
@@ -76,26 +91,37 @@
 		<a href="/goals" class="datum-label hover:text-ink transition-colors inline-flex items-center gap-2">
 			← back to the rack
 		</a>
-		<span class="datum-label ml-auto">workpiece <strong>№ 01</strong> · {goal.category} · {heatLabel(goal.progress)}</span>
+		<span class="datum-label ml-auto capitalize">workpiece · {goal.category} · {heatLabel(goal.progress)}</span>
 	</header>
 
 	<!-- Spec header — type first, actions in the margin -->
 	<div class="grid lg:grid-cols-[1.6fr_1fr] gap-8 items-end mb-14">
 		<div class="ignite">
 			<h1 class="display-page text-ink">{goal.title}</h1>
-			<p class="text-smoke mt-4 max-w-[52ch] leading-relaxed">{goal.description}</p>
+			{#if goal.description}
+				<p class="text-smoke mt-4 max-w-[52ch] leading-relaxed">{goal.description}</p>
+			{/if}
 			<div class="flex flex-wrap gap-x-8 gap-y-2 mt-6 datum-label">
 				<span>first heat {new Date(goal.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-				<span class="text-heat-amber">quench by {new Date(goal.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+				{#if goal.dueDate}
+					<span class="text-heat-amber">quench by {new Date(goal.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+				{/if}
+				{#if goal.status === 'paused'}
+					<span class="text-quench">out of the fire</span>
+				{:else if goal.status === 'completed'}
+					<span class="text-torch-300">quenched</span>
+				{/if}
 			</div>
 		</div>
-		<div class="flex flex-row lg:flex-col gap-2.5 lg:items-end">
-			<Button variant="heat" size="sm" onclick={() => (showLogProgress = true)}>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-				Log a strike
-			</Button>
+		<div class="flex flex-row flex-wrap lg:flex-col gap-2.5 lg:items-end">
+			{#if goal.status !== 'completed'}
+				<Button variant="heat" size="sm" onclick={() => (showLogProgress = true)}>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+					Log a strike
+				</Button>
+			{/if}
 			<Button variant="plate" size="sm" onclick={() => (showAIChat = true)}>Consult the smith</Button>
-			<Button variant="ghost" size="sm">Edit workpiece</Button>
+			<Button variant="ghost" size="sm" onclick={() => (showEdit = true)}>Edit workpiece</Button>
 			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-amber" onclick={() => (showMelt = true)}>Melt down</Button>
 		</div>
 	</div>
@@ -106,8 +132,12 @@
 		<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6 sm:gap-8 pl-4">
 			<div>
 				<p class="datum-label mb-2">accumulated</p>
-				<p class="font-display font-bold text-2xl sm:text-4xl text-ink mono-num">$<span use:countup={goal.currentAmount}>0</span></p>
-				<p class="datum-label mt-1.5">of ${goal.targetAmount.toLocaleString()}</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-ink mono-num"><span use:countup={goal.current}>0</span>{goal.unit === '$' ? '' : ` ${goal.unit}`}</p>
+				{#if goal.target !== null}
+					<p class="datum-label mt-1.5">of {fmt(goal.target)}</p>
+				{:else}
+					<p class="datum-label mt-1.5">temperature reading</p>
+				{/if}
 			</div>
 			<div>
 				<p class="datum-label mb-2">temperature</p>
@@ -116,8 +146,8 @@
 			</div>
 			<div class="col-span-2 sm:col-span-1">
 				<p class="datum-label mb-2">still to forge</p>
-				<p class="font-display font-bold text-2xl sm:text-4xl text-torch-300 mono-num">${(goal.targetAmount - goal.currentAmount).toLocaleString()}</p>
-				<p class="datum-label mt-1.5">3 months of heat left</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-torch-300 mono-num">{goal.target !== null ? fmt(remaining) : `${remaining}°`}</p>
+				<p class="datum-label mt-1.5">{monthsLeft !== null ? `~${monthsLeft} months of heat left` : 'no quench day set'}</p>
 			</div>
 		</div>
 	</div>
@@ -129,49 +159,64 @@
 				<div class="datum mb-8">
 					<span class="datum-label"><strong>01</strong> · heat history</span>
 				</div>
-				<div class="h-52 border-b border-white/[0.08]">
-					<div class="flex items-end justify-between h-full gap-2 sm:gap-4">
-						{#each progressHistory as point}
-							<div class="flex-1 flex flex-col items-center gap-2.5 h-full justify-end">
-								<div
-									class="w-full max-w-14 rounded-t-[3px] relative group cursor-default transition-all duration-300 hover:brightness-125 {heatClass((point.amount / maxProgress) * 100)}"
-									style="height: {(point.amount / maxProgress) * 92}%;
-										background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
-										box-shadow: 0 0 12px var(--hb-glow)"
-								>
-									<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-										<div class="plate px-2 py-1 font-mono text-[10px] text-ink whitespace-nowrap">${point.amount.toLocaleString()}</div>
+				{#if goal.history.length === 0}
+					<p class="text-sm text-smoke">No strikes on record — the first blow lands on the chart here.</p>
+				{:else}
+					<div class="h-52 border-b border-white/[0.08]">
+						<div class="flex items-end justify-between h-full gap-2 sm:gap-4">
+							{#each goal.history as point}
+								<div class="flex-1 flex flex-col items-center gap-2.5 h-full justify-end">
+									<div
+										class="w-full max-w-14 rounded-t-[3px] relative group cursor-default transition-all duration-300 hover:brightness-125 {heatClass((point.value / maxHistory) * 100)}"
+										style="height: {Math.max(2, (point.value / maxHistory) * 92)}%;
+											background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
+											box-shadow: 0 0 12px var(--hb-glow)"
+									>
+										<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+											<div class="plate px-2 py-1 font-mono text-[10px] text-ink whitespace-nowrap">{fmt(point.value)}</div>
+										</div>
 									</div>
+									<span class="datum-label">{point.label}</span>
 								</div>
-								<span class="datum-label">{point.month}</span>
-							</div>
-						{/each}
+							{/each}
+						</div>
 					</div>
-				</div>
+				{/if}
 			</section>
 
 			<!-- Strikes -->
 			<section>
 				<div class="datum mb-6">
-					<span class="datum-label"><strong>02</strong> · hammer falls — {milestones.filter(m => m.completed).length} struck</span>
+					<span class="datum-label"><strong>02</strong> · hammer falls — {goal.milestones.filter((m) => m.completed).length} struck</span>
 				</div>
 				<div class="relative pl-8">
 					<div class="absolute left-[7px] top-3 bottom-3 w-px bg-white/[0.1]"></div>
 					<div>
-						{#each milestones as m}
+						{#each goal.milestones as m (m.id)}
 							<div class="relative flex items-baseline gap-4 py-4 border-b border-white/[0.06]">
-								<div class="absolute -left-8 top-[1.35rem] w-[15px] h-[15px] rounded-full flex items-center justify-center
-									{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-iron-800 border border-iron-500'}">
-									{#if m.completed}
-										<svg class="w-2 h-2 text-iron-950" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-									{/if}
-								</div>
+								<form method="POST" action="?/toggleMilestone" use:enhance class="absolute -left-8 top-[1.35rem]">
+									<input type="hidden" name="id" value={m.id} />
+									<button type="submit" aria-label={m.completed ? `Unstrike ${m.title}` : `Strike ${m.title}`}
+										class="w-[15px] h-[15px] rounded-full flex items-center justify-center cursor-pointer transition-colors
+										{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-iron-800 border border-iron-500 hover:border-heat-ember'}">
+										{#if m.completed}
+											<svg class="w-2 h-2 text-iron-950" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+										{/if}
+									</button>
+								</form>
 								<h4 class="font-display font-medium text-lg {m.completed ? 'text-smoke line-through decoration-iron-500' : 'text-ink'}">{m.title}</h4>
 								<span class="datum-label ml-auto shrink-0">
-									{#if m.completed}struck {new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{:else}target {new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{/if}
+									{#if m.completed && m.completedAt}struck {new Date(m.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+									{:else if m.targetDate}target {new Date(m.targetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{/if}
 								</span>
 							</div>
 						{/each}
+						<form method="POST" action="?/addMilestone" use:enhance class="relative flex items-baseline gap-3 py-4">
+							<input name="title" required placeholder="+ next hammer fall" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-body" />
+							<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
+							<Button variant="ghost" size="sm" type="submit" strike={false}>add</Button>
+						</form>
+						{#if form?.msError}<p class="text-sm text-heat-ember mt-2">{form.msError}</p>{/if}
 					</div>
 				</div>
 			</section>
@@ -179,16 +224,27 @@
 			<!-- Workbench -->
 			<section>
 				<div class="datum mb-6">
-					<span class="datum-label"><strong>03</strong> · the workbench — {actionItems.filter(i => i.completed).length} of {actionItems.length} done</span>
+					<span class="datum-label"><strong>03</strong> · the workbench — {goal.actions.filter((i) => i.completed).length} of {goal.actions.length} done</span>
 				</div>
 				<div>
-					{#each actionItems as item}
-						<label class="flex items-baseline gap-4 py-3.5 border-b border-white/[0.06] cursor-pointer group">
-							<input type="checkbox" checked={item.completed} class="w-4 h-4 translate-y-0.5 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
-							<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-amber transition-colors">{item.title}</p>
-							<span class="datum-label ml-auto shrink-0">due {new Date(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-						</label>
+					{#each goal.actions as item (item.id)}
+						<form method="POST" action="?/toggleAction" use:enhance>
+							<input type="hidden" name="id" value={item.id} />
+							<label class="flex items-baseline gap-4 py-3.5 border-b border-white/[0.06] cursor-pointer group">
+								<input type="checkbox" checked={item.completed} onchange={(e) => e.currentTarget.closest('form')?.requestSubmit()} class="w-4 h-4 translate-y-0.5 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
+								<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-amber transition-colors">{item.title}</p>
+								{#if item.dueDate}
+									<span class="datum-label ml-auto shrink-0">due {new Date(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+								{/if}
+							</label>
+						</form>
 					{/each}
+					<form method="POST" action="?/addAction" use:enhance class="flex items-baseline gap-3 py-3.5">
+						<input name="title" required placeholder="+ work to do" class="flex-1 bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 text-sm text-ink placeholder:text-ash font-body" />
+						<input name="date" type="date" class="bg-transparent border-0 border-b border-dashed border-iron-600 focus:border-heat-ember outline-none py-1 font-mono text-xs text-smoke" />
+						<Button variant="ghost" size="sm" type="submit" strike={false}>add</Button>
+					</form>
+					{#if form?.actError}<p class="text-sm text-heat-ember mt-2">{form.actError}</p>{/if}
 				</div>
 			</section>
 		</div>
@@ -211,31 +267,19 @@
 
 			<section>
 				<div class="datum mb-6">
-					<span class="datum-label"><strong>05</strong> · forge links</span>
+					<span class="datum-label"><strong>05</strong> · recent counsel</span>
 				</div>
-				{#each integrations as integration}
-					<div class="flex items-baseline gap-3 py-3 border-b border-white/[0.06]">
-						<div class="flex-1 min-w-0">
-							<p class="text-sm font-medium text-ink truncate">{integration.name}</p>
-							<p class="datum-label mt-0.5">synced {integration.lastSync} · linked</p>
-						</div>
-						<span class="w-1.5 h-1.5 rounded-full bg-torch-400 animate-heat-pulse"></span>
+				{#if chatMessages.length === 0}
+					<p class="text-sm text-smoke leading-relaxed">No counsel on record — the smith is at the anvil when you need him.</p>
+				{:else}
+					<div class="space-y-3">
+						{#each chatMessages.slice(-3) as c (c.createdAt + c.message.slice(0, 12))}
+							<div class="text-sm leading-relaxed {c.role === 'assistant' ? 'text-ink/80' : 'text-torch-200/90 pl-4 border-l border-torch-400/40'}">
+								{c.message}
+							</div>
+						{/each}
 					</div>
-				{/each}
-				<Button variant="ghost" size="sm" class="mt-4">+ link a feed</Button>
-			</section>
-
-			<section>
-				<div class="datum mb-6">
-					<span class="datum-label"><strong>06</strong> · recent counsel</span>
-				</div>
-				<div class="space-y-3">
-					{#each aiConversations.slice(0, 3) as c}
-						<div class="text-sm leading-relaxed {c.role === 'assistant' ? 'text-ink/80' : 'text-torch-200/90 pl-4 border-l border-torch-400/40'}">
-							{c.message}
-						</div>
-					{/each}
-				</div>
+				{/if}
 				<Button variant="plate" size="sm" class="mt-5" onclick={() => (showAIChat = true)}>Continue the counsel</Button>
 			</section>
 		</aside>
@@ -246,44 +290,125 @@
 <Modal bind:open={showMelt} title="Melt the workpiece down?">
 	<div class="space-y-4">
 		<p class="text-sm text-smoke leading-relaxed">
-			The workpiece goes back to scrap — its strikes, milestones, and heat history are lost.
+			The workpiece goes back to scrap — its strikes, milestones, and heat history are lost for good.
 			If it just needs a rest, pull it from the fire instead.
 		</p>
 		<div class="flex gap-3 justify-end">
-			<Button variant="plate" size="sm" onclick={() => (showMelt = false)}>Pull from fire</Button>
-			<Button variant="heat" size="sm" onclick={() => (showMelt = false)}>Melt it down</Button>
+			{#if goal.status === 'active' || goal.status === 'at-risk'}
+				<form method="POST" action="?/pause" use:enhance={() => async ({ update }) => { showMelt = false; await update(); }}>
+					<Button variant="plate" size="sm" type="submit">Pull from fire</Button>
+				</form>
+			{:else if goal.status === 'paused'}
+				<form method="POST" action="?/resume" use:enhance={() => async ({ update }) => { showMelt = false; await update(); }}>
+					<Button variant="plate" size="sm" type="submit">Back in the fire</Button>
+				</form>
+			{/if}
+			<form method="POST" action="?/melt" use:enhance>
+				<Button variant="heat" size="sm" type="submit">Melt it down</Button>
+			</form>
 		</div>
 	</div>
 </Modal>
 
 <!-- Log Progress Modal -->
 <Modal bind:open={showLogProgress} title="Log a strike">
-	<div class="space-y-4">
-		<Input label="New total" type="number" bind:value={newProgressAmount} placeholder="7500" />
+	<form
+		method="POST"
+		action="?/strike"
+		use:enhance={() => async ({ update }) => {
+			await update();
+			if (!form?.strikeError) { showLogProgress = false; strikeValue = ''; strikeNote = ''; }
+		}}
+		class="space-y-4"
+	>
+		<Input
+			label={goal.target !== null ? `New total (${goal.unit || 'units'} of ${goal.target.toLocaleString()})` : 'New temperature (0–100)'}
+			name="value" type="number" bind:value={strikeValue}
+			placeholder={goal.target !== null ? String(Math.ceil(goal.current)) : '50'}
+			error={form?.strikeError ?? ''}
+			required
+		/>
+		<Input label="note — optional" name="note" bind:value={strikeNote} placeholder="Hit $7,500 after the transfer cleared" />
 		<div class="flex gap-3 justify-end">
 			<Button variant="ghost" size="sm" onclick={() => (showLogProgress = false)}>Cancel</Button>
-			<Button variant="heat" size="sm">Strike it in</Button>
+			<Button variant="heat" size="sm" type="submit">Strike it in</Button>
 		</div>
-	</div>
+	</form>
+</Modal>
+
+<!-- Edit Workpiece Modal -->
+<Modal bind:open={showEdit} title="Re-mark the workpiece" size="lg">
+	<form
+		method="POST"
+		action="?/update"
+		use:enhance={() => async ({ update }) => {
+			await update();
+			if (!form?.editError) showEdit = false;
+		}}
+		class="space-y-4"
+	>
+		<div class="grid sm:grid-cols-2 gap-4">
+			<div class="sm:col-span-2">
+				<Input label="Workpiece" name="title" value={goal.title} required />
+			</div>
+			<div class="sm:col-span-2">
+				<label class="block">
+					<span class="datum-label block mb-1.5">description</span>
+					<textarea name="description" rows="2" class="input w-full resize-none">{goal.description}</textarea>
+				</label>
+			</div>
+			<label class="block">
+				<span class="datum-label block mb-1.5">band</span>
+				<select name="category" class="input w-full capitalize">
+					{#each CATEGORIES as c}
+						<option value={c} selected={c === goal.category} class="capitalize">{c}</option>
+					{/each}
+				</select>
+			</label>
+			<div class="grid grid-cols-2 gap-4">
+				<Input label="target" name="target" type="number" value={goal.target ?? ''} />
+				<Input label="unit" name="unit" value={goal.unit} />
+			</div>
+			<Input label="quench by" name="dueDate" value={goal.dueDate ?? ''} placeholder="2027-03-01" />
+		</div>
+		{#if form?.editError}
+			<p class="text-sm text-heat-ember">{form.editError}</p>
+		{/if}
+		<div class="flex gap-3 justify-end pt-2">
+			<Button variant="ghost" size="sm" onclick={() => (showEdit = false)}>Cancel</Button>
+			<Button variant="heat" size="sm" type="submit">Re-mark it</Button>
+		</div>
+	</form>
 </Modal>
 
 <!-- AI Chat Modal -->
 <Modal bind:open={showAIChat} title="The smith's counsel" size="lg">
 	<div class="space-y-4">
 		<div class="space-y-3 max-h-96 overflow-y-auto">
-			{#each aiConversations as c}
+			{#each chatMessages as c, i (i)}
 				<div class="flex {c.role === 'assistant' ? 'justify-start' : 'justify-end'}">
 					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm leading-relaxed
 						{c.role === 'assistant' ? 'bg-white/[0.06] text-ink' : 'bg-torch-500/15 text-torch-200'}">
 						{c.message}
-						<p class="datum-label mt-1.5">{new Date(c.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+						<p class="datum-label mt-1.5">{new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
 					</div>
 				</div>
 			{/each}
+			{#if chatSending}
+				<div class="flex justify-start">
+					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm bg-white/[0.06] text-smoke italic">The smith is reading the metal…</div>
+				</div>
+			{/if}
 		</div>
 		<div class="flex gap-2">
-			<input type="text" bind:value={newMessage} placeholder="Ask the smith anything…" class="input flex-1" />
-			<Button variant="heat" size="md">
+			<input
+				type="text"
+				bind:value={chatInput}
+				placeholder="Ask the smith anything…"
+				class="input flex-1"
+				onkeydown={(e) => { if (e.key === 'Enter') sendCounsel(); }}
+			/>
+			<Button variant="heat" size="md" onclick={sendCounsel} disabled={chatSending || !chatInput.trim()}>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
 			</Button>
 		</div>
