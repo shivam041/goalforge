@@ -38,7 +38,7 @@ export async function reservoirChat(
 		method: 'POST',
 		headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
 		body: JSON.stringify({
-			model: `rsv:${opts.profile || 'chat'}`,
+			model: `rsv:${opts.profile || 'balanced'}`,
 			messages,
 			temperature: opts.temperature ?? 0.4,
 			max_tokens: opts.maxTokens ?? 700,
