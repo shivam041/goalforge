@@ -191,18 +191,18 @@ function seed(d: Database.Database) {
 			'2027-12-31', '2027-01-01', now, now, null
 		);
 		const monthPicks = [
-			'New-Year habit-tracker app: learn Rust',
-			"Valentine's e-card generator: learn SVG animation",
-			'Spring garden planner web app: learn GraphQL',
-			"April Fool's interactive prank game: learn Unity basics",
-			'Personal finance dashboard: learn Python data-visualization',
-			'Summer travel photo gallery: learn Next.js image optimization',
-			'Half-marathon training log mobile app: learn Flutter',
-			'Outdoor adventure AR experience: learn ARCore',
-			'Open-source contribution tracker: learn GitHub Actions',
-			'Hacktoberfest contribution bundle: learn Go',
-			'Thanksgiving recipe API: learn PostgreSQL',
-			'Advent of Code leaderboard site: learn Docker'
+			'AI local markdown knowledge-graph explorer: learn Go (the game)',
+			'ESP32 plant moisture tweeter ($10 sensor): learn soldering',
+			'WASM retro audio synthesizer toy: learn WebAssembly',
+			'Terminal-based multiplayer ASCII chess client: learn WebSockets',
+			'Generative SVG topological map art generator: learn parametric design',
+			'Raspberry Pi Zero home air-quality dashboard ($15 board): learn MQTT protocol',
+			'Local LLM prompt playground CLI: learn Rust',
+			'Browser-based physics sandbox for fluid dynamics: learn WebGL',
+			'Open-source podcast RSS feed scraper: learn Python asyncio',
+			'Hacktoberfest CLI issue finder: learn Elixir',
+			'Zero-dependency SQLite personal CRM: learn SQL window functions',
+			'Advent of Code parallel solver visualizer: learn Zig'
 		];
 		monthPicks.forEach((pick, i) => {
 			insMs.run(uid(), g3, `Month ${i + 1} — ${pick}`, 0, `2027-${String(i + 1).padStart(2, '0')}-28`, null, i);
