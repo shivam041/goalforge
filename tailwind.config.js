@@ -68,9 +68,9 @@ export default {
           '100%': { transform: 'translate(var(--sx,0), var(--sy,-40px)) scale(0.1)', opacity: '0' },
         },
         stampIn: {
-          '0%': { opacity: '0', transform: 'translateY(14px) scale(0.97)', filter: 'brightness(2.2) saturate(0.4)' },
-          '60%': { opacity: '1', filter: 'brightness(1.4)' },
-          '100%': { opacity: '1', transform: 'translateY(0) scale(1)', filter: 'brightness(1)' },
+          '0%': { opacity: '0', transform: 'translateY(14px) scale(0.97)', filter: 'blur(8px) brightness(2.2) saturate(0.4)' },
+          '60%': { opacity: '1', filter: 'blur(1px) brightness(1.4)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)', filter: 'blur(0) brightness(1)' },
         },
         quenchFlash: {
           '0%': { filter: 'brightness(3) saturate(0.2)' },

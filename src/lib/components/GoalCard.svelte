@@ -1,7 +1,5 @@
 <script lang="ts">
-	import Badge from './ui/Badge.svelte';
-	import ProgressBar from './ui/ProgressBar.svelte';
-	import { heatClass, heatLabel } from '#lib/forge/sparks.ts';
+	import { heatClass, heatLabel, countup } from '#lib/forge/sparks.ts';
 
 	interface Goal {
 		id: string;
@@ -17,20 +15,19 @@
 	interface Props {
 		goal: Goal;
 		index?: number;
-		onclick?: () => void;
 	}
 
-	let { goal, index = 0, onclick }: Props = $props();
+	let { goal, index = 0 }: Props = $props();
 
 	const state = $derived(
-		goal.status === 'completed'
-			? { variant: 'cool' as const, label: 'quenched' }
-			: goal.status === 'paused'
-				? { variant: 'cold' as const, label: 'cooled' }
-				: goal.status === 'at-risk'
-					? { variant: 'heat' as const, label: 'losing heat' }
-					: { variant: 'torch' as const, label: heatLabel(goal.progress) }
+		goal.status === 'completed' ? 'quenched'
+		: goal.status === 'paused' ? 'cooling'
+		: goal.status === 'at-risk' ? 'losing heat'
+		: heatLabel(goal.progress)
 	);
+
+	const hot = $derived(goal.progress >= 60);
+	const num = $derived(goal.progress >= 90 ? 'heat-white' : heatClass(goal.progress));
 
 	function formatDate(dateStr?: string) {
 		if (!dateStr) return '';
@@ -55,50 +52,26 @@
 
 <a
 	href="/goals/{goal.id}"
-	class="plate grain block p-5 group transition-all duration-150 relative overflow-hidden
-		hover:border-torch-400/40 hover:-translate-y-0.5 ignite-item"
+	class="bar-stock {num} group ignite-item"
 	style="--ignite-delay: {index * 0.07}s"
 >
-	<!-- heat edge: the bar stock's glowing face -->
-	<div
-		class="absolute left-0 top-0 bottom-0 w-[3px] {heatClass(goal.progress)}"
-		style="background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
-			box-shadow: 0 0 8px var(--hb-glow)"
-	></div>
-
-	<div class="flex items-start justify-between gap-4 pl-2">
-		<div class="flex-1 min-w-0">
-			<div class="flex items-center gap-2 mb-1.5">
-				<span class="stamp">№ {String(index + 1).padStart(2, '0')}</span>
-				<Badge variant={state.variant} size="sm" pulse={goal.status === 'active'}>{state.label}</Badge>
-			</div>
-			<h3 class="font-display font-semibold text-lg text-ink leading-snug group-hover:text-torch-200 transition-colors">
-				{goal.title}
-			</h3>
-			<p class="text-sm text-smoke mt-1 line-clamp-2">{goal.description}</p>
-		</div>
-
-		<!-- Temperature readout -->
-		<div class="shrink-0 text-right">
-			<div class="font-display font-bold text-3xl mono-num {goal.progress >= 60 ? 'text-heat-amber text-glow-heat' : 'text-torch-300'}">
-				{Math.round(goal.progress)}<span class="text-sm text-smoke">%</span>
-			</div>
-			<div class="stamp mt-0.5">{goal.category}</div>
-		</div>
+	<div class="flex items-baseline gap-4 min-w-0">
+		<span class="datum-label shrink-0">№{String(index + 1).padStart(2, '0')}</span>
+		<h3 class="font-display font-semibold text-xl sm:text-2xl text-ink leading-tight md:truncate group-hover:text-heat-amber transition-colors duration-300">
+			{goal.title}
+		</h3>
+		<span class="datum-label hidden md:inline shrink-0">{goal.category} · {state}</span>
+		<span
+			class="ml-auto shrink-0 font-display font-bold mono-num leading-none
+				{hot ? 'text-heat-amber text-glow-heat' : 'text-torch-300'}"
+			style="font-size: clamp(2rem, 4vw, 3rem)"
+		>
+			<span use:countup={Math.round(goal.progress)}>0</span>°
+		</span>
 	</div>
-
-	<div class="mt-4 pl-2">
-		<ProgressBar value={goal.progress} size="sm" />
-	</div>
-
-	<div class="mt-3 pl-2 flex items-center justify-between stamp">
-		{#if goal.dueDate}
-			<span>quench by {formatDate(goal.dueDate)}</span>
-		{:else}
-			<span></span>
-		{/if}
-		{#if goal.lastUpdate}
-			<span class="text-ash">{formatLastStrike(goal.lastUpdate)}</span>
-		{/if}
+	<div class="mt-3 flex items-baseline gap-5">
+		<p class="text-sm text-smoke leading-snug line-clamp-1 flex-1 min-w-0">{goal.description}</p>
+		{#if goal.dueDate}<span class="datum-label shrink-0">quench {formatDate(goal.dueDate)}</span>{/if}
+		{#if goal.lastUpdate}<span class="datum-label shrink-0 hidden sm:inline">{formatLastStrike(goal.lastUpdate)}</span>{/if}
 	</div>
 </a>

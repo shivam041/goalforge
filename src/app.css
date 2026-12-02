@@ -18,6 +18,11 @@
 		@apply border-iron-600;
 	}
 
+	html,
+	body {
+		overflow-x: clip;
+	}
+
 	html {
 		@apply antialiased;
 	}
@@ -224,6 +229,63 @@
 		animation-delay: var(--ignite-delay, 0s);
 	}
 
+	/* ---- Datum: engraved hairline section marker ---- */
+	.datum {
+		@apply flex items-baseline gap-4;
+	}
+	.datum-label {
+		@apply font-mono text-[10px] uppercase tracking-[0.22em] text-smoke whitespace-nowrap
+			overflow-hidden text-ellipsis min-w-0;
+	}
+	.datum-label strong {
+		@apply text-torch-300 font-normal;
+	}
+	.datum::after {
+		content: '';
+		@apply flex-1 h-px translate-y-[-2px];
+		background: linear-gradient(90deg, rgba(232, 234, 240, 0.22), rgba(232, 234, 240, 0.02));
+	}
+
+	/* ---- Spec: ledger readout — number engraved on a rule ---- */
+	.spec {
+		@apply flex flex-col gap-1;
+	}
+	.spec-num {
+		@apply font-mono mono-num text-ink;
+		font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+		line-height: 1;
+		font-weight: 500;
+	}
+
+	/* ---- Bar stock: a goal rendered as stock on the rack ---- */
+	.bar-stock {
+		@apply relative block py-6 pl-7 pr-2;
+		border-top: 1px solid rgba(232, 234, 240, 0.09);
+		transition: background 0.4s ease;
+	}
+	.bar-stock:last-of-type {
+		border-bottom: 1px solid rgba(232, 234, 240, 0.09);
+	}
+	.bar-stock::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 14px;
+		bottom: 14px;
+		width: 5px;
+		border-radius: 3px;
+		background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
+		box-shadow: 0 0 10px var(--hb-glow);
+		transition: width 0.35s ease, box-shadow 0.35s ease;
+	}
+	.bar-stock:hover {
+		background: linear-gradient(90deg, var(--hb-wash, rgba(255, 122, 41, 0.05)), transparent 55%);
+	}
+	.bar-stock:hover::before {
+		width: 8px;
+		box-shadow: 0 0 16px var(--hb-glow), 0 0 44px var(--hb-glow);
+	}
+
 	/* ---- Frost: fine glass-etched noise ---- */
 	.grain {
 		position: relative;
@@ -261,10 +323,10 @@
 }
 
 /* Temper heat → color mapping (functional, not decorative) */
-.heat-cold { --hb-from: #4c7dd9; --hb-to: #6ea8ff; --hb-glow: rgba(110,168,255,.45); }
-.heat-warm { --hb-from: #6ea8ff; --hb-to: #e8c56a; --hb-glow: rgba(232,197,106,.45); }
-.heat-hot  { --hb-from: #e8c56a; --hb-to: #ff7a29; --hb-glow: rgba(255,122,41,.55); }
-.heat-white { --hb-from: #ff7a29; --hb-to: #ffe9c4; --hb-glow: rgba(255,233,196,.7); }
+.heat-cold { --hb-from: #4c7dd9; --hb-to: #6ea8ff; --hb-glow: rgba(110,168,255,.45); --hb-wash: rgba(110,168,255,.05); }
+.heat-warm { --hb-from: #6ea8ff; --hb-to: #e8c56a; --hb-glow: rgba(232,197,106,.45); --hb-wash: rgba(232,197,106,.05); }
+.heat-hot  { --hb-from: #e8c56a; --hb-to: #ff7a29; --hb-glow: rgba(255,122,41,.55); --hb-wash: rgba(255,122,41,.06); }
+.heat-white { --hb-from: #ff7a29; --hb-to: #ffe9c4; --hb-glow: rgba(255,233,196,.7); --hb-wash: rgba(255,182,92,.07); }
 
 @media (prefers-reduced-motion: reduce) {
 	.ignite > *,

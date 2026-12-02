@@ -53,45 +53,40 @@
 	];
 </script>
 
-<div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 md:py-10">
-	<header class="ignite mb-8">
-		<p class="stamp-torch mb-2">stock rack</p>
-		<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-			<div>
-				<h1 class="display-page text-ink">Every bar<br />on the rack.</h1>
-				<p class="text-smoke mt-3">{filteredGoals.length} of {goals.length} workpieces · sorted by state</p>
-			</div>
-			<Button variant="heat">
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-				Forge a new heat
-			</Button>
-		</div>
+<div class="max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-10">
+	<header class="datum mb-10">
+		<span class="datum-label"><strong>stock rack</strong> · {filteredGoals.length} of {goals.length} workpieces</span>
+		<span class="ml-auto"><Button variant="heat" size="sm" href="#idea-bin">+ forge a new heat</Button></span>
 	</header>
 
-	<!-- Filter band -->
-	<div class="plate p-4 mb-8 space-y-4">
-		<Input bind:value={searchQuery} placeholder="Search the rack — title or description" />
-		<div class="flex flex-wrap gap-2">
-			{#each racks as rack}
-				<button
-					onclick={() => (selectedFilter = rack.key)}
-					class="px-3.5 py-1.5 rounded-md font-mono text-xs uppercase tracking-[0.12em] transition-all duration-150
-						{selectedFilter === rack.key
-						? 'bg-torch-500 text-iron-950 shadow-torch'
-						: 'bg-iron-700/60 text-ash hover:text-ink hover:bg-iron-600'}"
-				>
-					{rack.label} <span class="opacity-70">×{rack.count}</span>
-				</button>
-			{/each}
+	<h1 class="display-page text-ink mb-10">
+		Every bar<br /><span class="font-extralight text-smoke">on the rack.</span>
+	</h1>
+
+	<!-- Instrument strip -->
+	<div class="border-y border-white/[0.08] py-5 mb-2 space-y-4">
+		<div class="grid md:grid-cols-[1fr_auto] gap-4 items-center">
+			<Input bind:value={searchQuery} placeholder="Search the rack — title or description" />
+			<div class="flex flex-wrap gap-2">
+				{#each racks as rack}
+					<button
+						onclick={() => (selectedFilter = rack.key)}
+						class="px-3 py-1.5 rounded-md font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-150
+							{selectedFilter === rack.key
+							? 'bg-torch-500 text-iron-950 shadow-torch'
+							: 'text-ash hover:text-ink bg-white/[0.05] hover:bg-white/[0.09]'}"
+					>
+						{rack.label} <span class="opacity-60">×{rack.count}</span>
+					</button>
+				{/each}
+			</div>
 		</div>
-		<div class="flex flex-wrap gap-2 pt-1 border-t border-iron-700/60">
+		<div class="flex flex-wrap gap-x-4 gap-y-2">
 			{#each categories as category}
 				<button
 					onclick={() => (selectedCategory = category)}
-					class="px-2.5 py-1 rounded-full stamp transition-all duration-150 capitalize
-						{selectedCategory === category
-						? 'bg-heat-ember/15 text-heat-amber border border-heat-ember/40'
-						: 'text-ash hover:text-ink border border-iron-600/60'}"
+					class="datum-label transition-colors capitalize
+						{selectedCategory === category ? 'text-heat-amber' : 'hover:text-ink'}"
 				>
 					{category}
 				</button>
@@ -100,41 +95,43 @@
 	</div>
 
 	{#if filteredGoals.length === 0}
-		<EmptyState
-			title="The rack is bare"
-			message="Nothing on the rack matches that heat. Clear the filters or forge something new."
-		>
-			<Button variant="plate" size="sm" onclick={() => { searchQuery = ''; selectedFilter = 'all'; selectedCategory = 'all'; }}>
-				Clear the search
-			</Button>
-		</EmptyState>
+		<div class="py-10">
+			<EmptyState
+				title="The rack is bare"
+				message="Nothing on the rack matches that heat. Clear the filters or forge something new."
+			>
+				<Button variant="plate" size="sm" onclick={() => { searchQuery = ''; selectedFilter = 'all'; selectedCategory = 'all'; }}>
+					Clear the search
+				</Button>
+			</EmptyState>
+		</div>
 	{:else}
-		<div class="grid md:grid-cols-2 gap-4 mb-14">
+		<div class="ignite mb-20">
 			{#each filteredGoals as goal, i (goal.id)}
 				<GoalCard {goal} index={i} />
 			{/each}
 		</div>
 	{/if}
 
-	<!-- The idea bin -->
-	<section class="mt-14" id="idea-bin">
-		<p class="stamp-torch mb-1">the idea bin</p>
-		<h2 class="font-display font-semibold text-2xl text-ink mb-2">Raw stock waiting for heat</h2>
-		<p class="text-smoke text-sm mb-6 max-w-lg">Shapes other smiths have pulled from the bin. Pick one, give it a date, put it in the fire.</p>
-		<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+	<!-- The idea bin — ruled strips, not cards -->
+	<section id="idea-bin">
+		<div class="datum mb-3">
+			<span class="datum-label"><strong>the idea bin</strong> · raw stock waiting for heat</span>
+		</div>
+		<p class="text-sm text-smoke mb-2 max-w-lg">Shapes other smiths have pulled from the bin. Pick one, give it a date, put it in the fire.</p>
+		<div class="grid md:grid-cols-2">
 			{#each templates as t, i}
 				<button
-					class="plate grain p-5 text-left group hover:border-torch-400/40 hover:-translate-y-0.5 transition-all duration-150 ignite-item"
-					style="--ignite-delay: {i * 0.07}s"
+					class="group relative py-6 pr-4 text-left border-b border-white/[0.08] {i % 2 === 0 ? 'md:border-r md:pr-8' : 'md:pl-8'} transition-colors duration-300 hover:bg-white/[0.02] ignite-item"
+					style="--ignite-delay: {i * 0.06}s"
 				>
-					<div class="w-9 h-9 rounded plate flex items-center justify-center mb-4 text-torch-300 group-hover:text-heat-amber transition-colors">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 3.5c.5 2.5-.5 4.5-2 6.5C9.9 12.2 8 14 8 17a5.5 5.5 0 0011 0c0-1.5-.5-2.8-1-4-.3.9-1 1.5-1.5 2-.2-3-1.8-9-3-11.5z" />
-						</svg>
+					<div class="flex items-baseline gap-3">
+						<span class="datum-label">{String(i + 1).padStart(2, '0')}</span>
+						<h3 class="font-display font-semibold text-lg text-ink group-hover:text-heat-amber transition-colors">{t.name}</h3>
+						<span class="ml-auto datum-label">{t.category}</span>
 					</div>
-					<h3 class="font-display font-semibold text-ink group-hover:text-torch-200 transition-colors">{t.name}</h3>
-					<p class="text-xs text-smoke mt-1.5 leading-relaxed">{t.blurb}</p>
-					<p class="stamp mt-3">{t.category}</p>
+					<p class="text-sm text-smoke mt-1.5 pl-8 leading-relaxed">{t.blurb}</p>
+					<span class="datum-label pl-8 mt-2 block opacity-0 group-hover:opacity-100 transition-opacity text-torch-300">→ pick this bar</span>
 				</button>
 			{/each}
 		</div>

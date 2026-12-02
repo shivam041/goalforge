@@ -1,17 +1,16 @@
 <script lang="ts">
-	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import GoalCard from '#lib/components/GoalCard.svelte';
 	import ProgressBar from '#lib/components/ui/ProgressBar.svelte';
 	import Crucible from '#lib/components/Crucible.svelte';
-	import { heatLabel } from '#lib/forge/sparks.ts';
+	import { heatLabel, countup } from '#lib/forge/sparks.ts';
 
 	const stats = [
-		{ label: 'heats in the fire', value: '8', note: '+2 this month' },
-		{ label: 'workpieces quenched', value: '12', note: '+4 finished' },
-		{ label: 'avg temperature', value: '75%', note: 'holding' },
-		{ label: 'strikes this week', value: '92', note: '-3 vs last' },
+		{ label: 'heats in the fire', value: 8 },
+		{ label: 'workpieces quenched', value: 12 },
+		{ label: 'avg temperature', value: 75, suffix: '°' },
+		{ label: 'strikes this week', value: 92 },
 	];
 
 	const lifeBalance = [
@@ -24,36 +23,9 @@
 	];
 
 	const activeGoals = [
-		{
-			id: '1',
-			title: 'Save $10,000 Emergency Fund',
-			description: 'Build financial security with a fully-funded emergency fund',
-			progress: 75,
-			status: 'active' as const,
-			category: 'finance',
-			dueDate: '2027-03-01',
-			lastUpdate: '2026-11-30'
-		},
-		{
-			id: '2',
-			title: 'Run Marathon',
-			description: 'Complete first full marathon in under 4 hours',
-			progress: 45,
-			status: 'active' as const,
-			category: 'health',
-			dueDate: '2027-05-15',
-			lastUpdate: '2026-11-29'
-		},
-		{
-			id: '3',
-			title: 'Learn Spanish',
-			description: 'Achieve conversational fluency in Spanish',
-			progress: 30,
-			status: 'at-risk' as const,
-			category: 'learning',
-			dueDate: '2027-06-30',
-			lastUpdate: '2026-11-25'
-		},
+		{ id: '1', title: 'Save $10,000 Emergency Fund', description: 'Build financial security with a fully-funded emergency fund', progress: 75, status: 'active' as const, category: 'finance', dueDate: '2027-03-01', lastUpdate: '2026-11-30' },
+		{ id: '2', title: 'Run Marathon', description: 'Complete first full marathon in under 4 hours', progress: 45, status: 'active' as const, category: 'health', dueDate: '2027-05-15', lastUpdate: '2026-11-29' },
+		{ id: '3', title: 'Learn Spanish', description: 'Achieve conversational fluency in Spanish', progress: 30, status: 'at-risk' as const, category: 'learning', dueDate: '2027-06-30', lastUpdate: '2026-11-25' },
 	];
 
 	const notes = [
@@ -65,131 +37,114 @@
 	const heat = $derived(Math.round(activeGoals.reduce((s, g) => s + g.progress, 0) / activeGoals.length));
 </script>
 
-<div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 md:py-10">
-	<!-- HERO: the hearth -->
-	<section class="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center mb-12">
-		<div class="ignite">
-			<p class="stamp-torch mb-4">the floor · {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-			<h1 class="display-hero text-ink">
-				Still<br /><span class="text-heat-amber text-glow-heat">forging,</span><br />Shivam.
+<div class="max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-10">
+
+	<!-- Masthead -->
+	<header class="datum mb-14 md:mb-20">
+		<span class="datum-label"><strong>the floor</strong> · {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+		<span class="datum-label ml-auto hidden sm:flex items-center gap-1.5">forge · lit <span class="w-1.5 h-1.5 rounded-full bg-heat-ember animate-heat-pulse"></span></span>
+	</header>
+
+	<!-- Hero — type overlaps the kiln door -->
+	<section class="relative mb-16 md:mb-24">
+		<div class="plate grain rounded-full aspect-square w-[46vw] max-w-[440px] min-w-[280px] absolute right-0 top-1/2 -translate-y-[38%] p-9 sm:p-12 overflow-hidden hidden sm:flex items-center">
+			<Crucible {heat} class="w-full" />
+			<div class="absolute bottom-7 left-1/2 -translate-x-1/2 text-center">
+				<div class="stamp">crucible</div>
+				<div class="font-display font-bold text-3xl text-heat-amber text-glow-heat mono-num"><span use:countup={heat}>0</span>°</div>
+			</div>
+		</div>
+
+		<div class="relative z-10 sm:w-[62%]">
+			<h1 class="display-hero">
+				<span class="block font-extralight text-smoke/90">Still</span>
+				<span class="block text-heat-amber text-glow-heat">forging,</span>
+				<span class="block font-medium text-ink">Shivam.</span>
 			</h1>
-			<p class="mt-5 text-smoke max-w-md text-base leading-relaxed">
-				Eight heats in the fire, one going cold. The metal doesn't shape itself —
-				pick a workpiece and swing.
+			<p class="mt-6 text-smoke max-w-[34ch] text-base leading-relaxed">
+				Eight heats in the fire, one going cold. The metal doesn't shape
+				itself — pick a workpiece and swing.
 			</p>
-			<div class="mt-7 flex flex-wrap gap-3">
-				<Button variant="heat" href="/goals">
-					Open the stock rack
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4-4 4M3 12h18" /></svg>
-				</Button>
+			<div class="mt-8 flex flex-wrap items-center gap-4">
+				<Button variant="heat" href="/goals">Open the stock rack →</Button>
 				<Button variant="ghost" href="/insights">Read the assay →</Button>
 			</div>
 		</div>
 
-		<div class="relative">
-			<div class="plate grain rounded-full aspect-square max-w-[380px] mx-auto p-10 sm:p-12 overflow-hidden flex items-center">
-				<Crucible {heat} class="w-full" />
-				<div class="absolute bottom-5 left-1/2 -translate-x-1/2 text-center">
-					<div class="stamp">crucible temp</div>
-					<div class="font-display font-bold text-3xl text-heat-amber text-glow-heat mono-num">{heat}°</div>
-				</div>
-			</div>
+		<div class="sm:hidden plate grain rounded-full aspect-square max-w-[330px] mx-auto p-9 overflow-hidden flex items-center mt-14">
+			<Crucible {heat} class="w-full" />
 		</div>
 	</section>
 
-	<!-- Stats band -->
-	<section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10 ignite">
+	<!-- Spec ledger -->
+	<section class="grid grid-cols-2 md:grid-cols-4 gap-y-6 py-6 border-y border-white/[0.08] mb-16">
 		{#each stats as s, i}
-			<div class="plate plate-rivets p-4 ignite-item" style="--ignite-delay: {0.1 + i * 0.07}s">
-				<p class="stamp mb-2">{s.label}</p>
-				<div class="flex items-end justify-between gap-2">
-					<span class="font-display font-bold text-3xl text-ink mono-num">{s.value}</span>
-					<span class="stamp text-ash">{s.note}</span>
-				</div>
+			<div class="spec {i > 0 ? 'md:border-l md:border-white/[0.08] md:pl-6' : ''} ignite-item" style="--ignite-delay: {0.05 + i * 0.06}s">
+				<span class="datum-label">{s.label}</span>
+				<span class="spec-num"><span use:countup={s.value}>0</span>{s.suffix ?? ''}</span>
 			</div>
 		{/each}
 	</section>
 
-	<div class="grid lg:grid-cols-3 gap-6">
-		<!-- Active heats -->
-		<div class="lg:col-span-2 space-y-4">
-			<div class="flex items-end justify-between mb-1">
-				<div>
-					<p class="stamp-torch mb-1">in the fire</p>
-					<h2 class="display-page text-ink">Active heats</h2>
-				</div>
-				<Button variant="plate" size="sm" href="/goals">all stock →</Button>
+	<!-- Bar stock + margin notes -->
+	<div class="grid lg:grid-cols-[1.65fr_1fr] gap-10 lg:gap-16">
+		<section>
+			<div class="datum mb-2">
+				<span class="datum-label"><strong>01</strong> · in the fire</span>
+				<a href="/goals" class="datum-label ml-auto hover:text-ink transition-colors">all stock →</a>
+			</div>
+			<div class="ignite">
+				{#each activeGoals as goal, i}
+					<GoalCard {goal} index={i} />
+				{/each}
+			</div>
+		</section>
+
+		<aside class="lg:pt-2">
+			<div class="datum mb-6">
+				<span class="datum-label"><strong>02</strong> · smith's margin</span>
+			</div>
+			<div class="space-y-5">
+				{#each notes as n, i}
+					<div class="ignite-item pl-4 border-l-2 {n.tone === 'torch' ? 'border-torch-400/50' : n.tone === 'straw' ? 'border-heat-straw/50' : 'border-heat-ember/60'}" style="--ignite-delay: {i * 0.08}s">
+						<span class="datum-label">{n.kind}</span>
+						<p class="text-sm text-ink/80 leading-relaxed mt-1.5">{n.text}</p>
+					</div>
+				{/each}
 			</div>
 
-			{#each activeGoals as goal, i}
-				<GoalCard {goal} index={i} />
-			{/each}
-
-			<!-- Smith's notes -->
-			<Card variant="inset" padding="none" class="mt-6">
-				<div class="px-5 py-3 border-b border-iron-700 flex items-center justify-between">
-					<span class="stamp-torch">smith's notes</span>
-					<span class="stamp">3 entries</span>
-				</div>
-				<div class="divide-y divide-iron-700/60">
-					{#each notes as n}
-						<div class="px-5 py-4 flex items-start gap-4">
-							<Badge variant={n.tone} size="sm">{n.kind}</Badge>
-							<p class="text-sm text-ink/90 leading-relaxed flex-1">{n.text}</p>
-						</div>
-					{/each}
-				</div>
-			</Card>
-		</div>
-
-		<!-- Balance + actions -->
-		<div class="space-y-6">
-			<Card variant="plate" rivets>
-				<p class="stamp-torch mb-1">temper check</p>
-				<h3 class="font-display font-semibold text-xl text-ink mb-5">Balance of a life</h3>
-				<div class="space-y-4">
-					{#each lifeBalance as area}
-						<div>
-							<div class="flex items-center justify-between mb-1.5">
-								<span class="text-sm text-ink/80">{area.area}</span>
-								<span class="stamp">{heatLabel(area.score)} · {area.score}</span>
-							</div>
-							<ProgressBar value={area.score} size="sm" />
-						</div>
-					{/each}
-				</div>
-				<p class="mt-5 text-xs text-smoke leading-relaxed">
-					Creativity is running cold — it's the only band under 50°.
-				</p>
-			</Card>
-
-			<Card variant="plate" padding="sm">
-				<div class="grid grid-cols-2 gap-2">
-					<Button variant="plate" size="sm" class="w-full" href="/goals#idea-bin">+ new heat</Button>
-					<Button variant="plate" size="sm" class="w-full" href="/goals/1">log a strike</Button>
-				</div>
-			</Card>
-
-			<Card variant="inset" padding="sm">
-				<div class="space-y-2.5">
-					<div class="flex items-center justify-between stamp">
-						<span>forge</span>
-						<span class="text-heat-amber flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-heat-ember animate-heat-pulse"></span>lit</span>
-					</div>
-					<div class="flex items-center justify-between stamp">
-						<span>anvil</span>
-						<span class="text-torch-300">ready</span>
-					</div>
-					<div class="flex items-center justify-between stamp">
-						<span>last quench</span>
-						<span class="text-smoke">oct 1</span>
-					</div>
-					<div class="flex items-center justify-between stamp">
-						<span>sync</span>
-						<span class="text-smoke">2m ago</span>
-					</div>
-				</div>
-			</Card>
-		</div>
+			<div class="datum mt-12 mb-5">
+				<span class="datum-label"><strong>03</strong> · instruments</span>
+			</div>
+			<div class="grid grid-cols-2 gap-3">
+				<Button variant="plate" size="sm" class="w-full" href="/goals#idea-bin">+ new heat</Button>
+				<Button variant="plate" size="sm" class="w-full" href="/goals/1">log a strike</Button>
+			</div>
+			<div class="mt-6 space-y-2.5 pl-1">
+				<div class="flex items-center justify-between datum-label"><span>forge</span><span class="text-heat-amber flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-heat-ember animate-heat-pulse"></span>lit</span></div>
+				<div class="flex items-center justify-between datum-label"><span>anvil</span><span class="text-torch-300">ready</span></div>
+				<div class="flex items-center justify-between datum-label"><span>last quench</span><span>oct 1</span></div>
+				<div class="flex items-center justify-between datum-label"><span>sync</span><span>2m ago</span></div>
+			</div>
+		</aside>
 	</div>
+
+	<!-- Temper check — open ruled list, not a card -->
+	<section class="mt-16 md:mt-24">
+		<div class="datum mb-8">
+			<span class="datum-label"><strong>04</strong> · temper check — balance of a life</span>
+		</div>
+		<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-7">
+			{#each lifeBalance as area}
+				<div>
+					<div class="flex items-baseline justify-between mb-2">
+						<span class="font-display text-lg text-ink/90">{area.area}</span>
+						<span class="datum-label">{heatLabel(area.score)} · {area.score}°</span>
+					</div>
+					<ProgressBar value={area.score} size="sm" />
+				</div>
+			{/each}
+		</div>
+		<p class="mt-8 text-sm text-smoke max-w-md">Creativity is running cold — the only band under 50°.</p>
+	</section>
 </div>

@@ -1,11 +1,10 @@
 <script lang="ts">
-	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import ProgressBar from '#lib/components/ui/ProgressBar.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
-	import { heatClass, heatLabel } from '#lib/forge/sparks.ts';
+	import { heatClass, heatLabel, countup } from '#lib/forge/sparks.ts';
 
 	const goal = {
 		id: '1',
@@ -72,186 +71,174 @@
 	];
 </script>
 
-<div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 md:py-10">
-	<a href="/goals" class="stamp hover:text-ink inline-flex items-center gap-2 mb-8 transition-colors">
-		<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-		back to the rack
-	</a>
+<div class="max-w-[1440px] mx-auto px-5 sm:px-10 pt-6 pb-10">
+	<header class="datum flex-wrap gap-y-2 mb-12">
+		<a href="/goals" class="datum-label hover:text-ink transition-colors inline-flex items-center gap-2">
+			← back to the rack
+		</a>
+		<span class="datum-label ml-auto">workpiece <strong>№ 01</strong> · {goal.category} · {heatLabel(goal.progress)}</span>
+	</header>
 
-	<!-- Header -->
-	<header class="ignite flex flex-col lg:flex-row items-start justify-between gap-6 mb-8">
-		<div class="flex-1">
-			<div class="flex items-center gap-2 mb-3">
-				<span class="stamp whitespace-nowrap">workpiece № 01</span>
-				<Badge variant="torch" pulse>in the fire · {heatLabel(goal.progress)}</Badge>
-				<Badge variant="cold">{goal.category}</Badge>
-			</div>
+	<!-- Spec header — type first, actions in the margin -->
+	<div class="grid lg:grid-cols-[1.6fr_1fr] gap-8 items-end mb-14">
+		<div class="ignite">
 			<h1 class="display-page text-ink">{goal.title}</h1>
-			<p class="text-smoke mt-3 max-w-xl leading-relaxed">{goal.description}</p>
-			<div class="flex flex-wrap gap-5 mt-4 stamp">
+			<p class="text-smoke mt-4 max-w-[52ch] leading-relaxed">{goal.description}</p>
+			<div class="flex flex-wrap gap-x-8 gap-y-2 mt-6 datum-label">
 				<span>first heat {new Date(goal.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
 				<span class="text-heat-amber">quench by {new Date(goal.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
 			</div>
 		</div>
-		<div class="flex flex-row lg:flex-col gap-2.5 shrink-0">
+		<div class="flex flex-row lg:flex-col gap-2.5 lg:items-end">
 			<Button variant="heat" size="sm" onclick={() => (showLogProgress = true)}>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
 				Log a strike
 			</Button>
-			<Button variant="plate" size="sm" onclick={() => (showAIChat = true)}>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.9 9.9 0 01-4.25-.95L3 20l1.4-3.72A7.9 7.9 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-				Consult the smith
-			</Button>
+			<Button variant="plate" size="sm" onclick={() => (showAIChat = true)}>Consult the smith</Button>
 			<Button variant="ghost" size="sm">Edit workpiece</Button>
 			<Button variant="ghost" size="sm" class="text-ash hover:text-heat-amber" onclick={() => (showMelt = true)}>Melt down</Button>
 		</div>
-	</header>
+	</div>
 
-	<!-- Temperature gauge -->
-	<div class="plate grain relative overflow-hidden p-6 mb-8">
-		<div class="absolute left-0 top-0 bottom-0 w-1 {heatClass(goal.progress)}" style="background: linear-gradient(180deg, var(--hb-to), var(--hb-from)); box-shadow: 0 0 12px var(--hb-glow)"></div>
-		<div class="grid md:grid-cols-3 gap-6 pl-3">
+	<!-- Temperature band — the one instrument panel -->
+	<div class="plate grain relative overflow-hidden p-6 sm:p-8 mb-16 {heatClass(goal.progress)}">
+		<div class="absolute left-0 top-0 bottom-0 w-1.5" style="background: linear-gradient(180deg, var(--hb-to), var(--hb-from)); box-shadow: 0 0 14px var(--hb-glow)"></div>
+		<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6 sm:gap-8 pl-4">
 			<div>
-				<p class="stamp mb-2">accumulated</p>
-				<p class="font-display font-bold text-4xl text-ink mono-num">${goal.currentAmount.toLocaleString()}</p>
-				<p class="stamp mt-1">of ${goal.targetAmount.toLocaleString()}</p>
+				<p class="datum-label mb-2">accumulated</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-ink mono-num">$<span use:countup={goal.currentAmount}>0</span></p>
+				<p class="datum-label mt-1.5">of ${goal.targetAmount.toLocaleString()}</p>
 			</div>
 			<div>
-				<p class="stamp mb-2">temperature</p>
-				<p class="font-display font-bold text-4xl text-heat-amber text-glow-heat mono-num">{goal.progress}%</p>
-				<div class="mt-3"><ProgressBar value={goal.progress} size="lg" /></div>
+				<p class="datum-label mb-2">temperature</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-heat-amber text-glow-heat mono-num"><span use:countup={goal.progress}>0</span>°</p>
+				<div class="mt-4"><ProgressBar value={goal.progress} size="lg" /></div>
 			</div>
-			<div>
-				<p class="stamp mb-2">still to forge</p>
-				<p class="font-display font-bold text-4xl text-torch-300 mono-num">${(goal.targetAmount - goal.currentAmount).toLocaleString()}</p>
-				<p class="stamp mt-1">3 months of heat left</p>
+			<div class="col-span-2 sm:col-span-1">
+				<p class="datum-label mb-2">still to forge</p>
+				<p class="font-display font-bold text-2xl sm:text-4xl text-torch-300 mono-num">${(goal.targetAmount - goal.currentAmount).toLocaleString()}</p>
+				<p class="datum-label mt-1.5">3 months of heat left</p>
 			</div>
 		</div>
 	</div>
 
-	<div class="grid lg:grid-cols-3 gap-6">
-		<!-- Left -->
-		<div class="lg:col-span-2 space-y-6">
+	<div class="grid lg:grid-cols-[1.6fr_1fr] gap-10 lg:gap-16">
+		<div class="space-y-16">
 			<!-- Heat history -->
-			<Card variant="plate" rivets>
-				<p class="stamp-torch mb-1">heat history</p>
-				<h3 class="font-display font-semibold text-xl text-ink mb-6">How the metal took temperature</h3>
-				<div class="h-56">
-					<div class="flex items-end justify-between h-full gap-2 sm:gap-3">
-						{#each progressHistory as point, i}
-							<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+			<section>
+				<div class="datum mb-8">
+					<span class="datum-label"><strong>01</strong> · heat history</span>
+				</div>
+				<div class="h-52 border-b border-white/[0.08]">
+					<div class="flex items-end justify-between h-full gap-2 sm:gap-4">
+						{#each progressHistory as point}
+							<div class="flex-1 flex flex-col items-center gap-2.5 h-full justify-end">
 								<div
-									class="w-full rounded-t-sm relative group cursor-default transition-all duration-200 hover:brightness-125 {heatClass((point.amount / maxProgress) * 100)}"
-									style="height: {(point.amount / maxProgress) * 100}%;
+									class="w-full max-w-14 rounded-t-[3px] relative group cursor-default transition-all duration-300 hover:brightness-125 {heatClass((point.amount / maxProgress) * 100)}"
+									style="height: {(point.amount / maxProgress) * 92}%;
 										background: linear-gradient(180deg, var(--hb-to), var(--hb-from));
-										box-shadow: 0 0 10px var(--hb-glow)"
+										box-shadow: 0 0 12px var(--hb-glow)"
 								>
 									<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
 										<div class="plate px-2 py-1 font-mono text-[10px] text-ink whitespace-nowrap">${point.amount.toLocaleString()}</div>
 									</div>
 								</div>
-								<span class="stamp">{point.month}</span>
+								<span class="datum-label">{point.month}</span>
 							</div>
 						{/each}
 					</div>
 				</div>
-			</Card>
+			</section>
 
-			<!-- Milestones = strikes -->
-			<Card variant="plate">
-				<p class="stamp-torch mb-1">hammer falls</p>
-				<h3 class="font-display font-semibold text-xl text-ink mb-5">Milestones — {milestones.filter(m => m.completed).length} struck</h3>
-				<div class="relative pl-6">
-					<div class="absolute left-[9px] top-2 bottom-2 w-[2px] bg-iron-600"></div>
-					<div class="space-y-4">
+			<!-- Strikes -->
+			<section>
+				<div class="datum mb-6">
+					<span class="datum-label"><strong>02</strong> · hammer falls — {milestones.filter(m => m.completed).length} struck</span>
+				</div>
+				<div class="relative pl-8">
+					<div class="absolute left-[7px] top-3 bottom-3 w-px bg-white/[0.1]"></div>
+					<div>
 						{#each milestones as m}
-							<div class="relative flex items-start gap-4 p-4 rounded-md {m.completed ? 'bg-iron-800/50' : 'bg-iron-800/20 border border-dashed border-iron-600'}">
-								<div class="absolute -left-6 top-5 w-5 h-5 rounded-full flex items-center justify-center
-									{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-iron-700 border-2 border-iron-600'}">
+							<div class="relative flex items-baseline gap-4 py-4 border-b border-white/[0.06]">
+								<div class="absolute -left-8 top-[1.35rem] w-[15px] h-[15px] rounded-full flex items-center justify-center
+									{m.completed ? 'bg-heat-ember shadow-heat' : 'bg-iron-800 border border-iron-500'}">
 									{#if m.completed}
-										<svg class="w-3 h-3 text-iron-950" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+										<svg class="w-2 h-2 text-iron-950" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
 									{/if}
 								</div>
-								<div class="flex-1 min-w-0">
-									<h4 class="font-display font-medium {m.completed ? 'text-smoke line-through' : 'text-ink'}">{m.title}</h4>
-									<p class="stamp mt-1">target {new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-								</div>
-								{#if m.completed}
-									<span class="stamp text-heat-amber">struck</span>
-								{:else}
-									<span class="stamp">awaiting</span>
-								{/if}
+								<h4 class="font-display font-medium text-lg {m.completed ? 'text-smoke line-through decoration-iron-500' : 'text-ink'}">{m.title}</h4>
+								<span class="datum-label ml-auto shrink-0">
+									{#if m.completed}struck {new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{:else}target {new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{/if}
+								</span>
 							</div>
 						{/each}
 					</div>
 				</div>
-			</Card>
+			</section>
 
-			<!-- Action items = the task list -->
-			<Card variant="plate">
-				<p class="stamp-torch mb-1">the workbench</p>
-				<h3 class="font-display font-semibold text-xl text-ink mb-5">Action items</h3>
-				<div class="space-y-2">
+			<!-- Workbench -->
+			<section>
+				<div class="datum mb-6">
+					<span class="datum-label"><strong>03</strong> · the workbench — {actionItems.filter(i => i.completed).length} of {actionItems.length} done</span>
+				</div>
+				<div>
 					{#each actionItems as item}
-						<label class="flex items-start gap-3 p-3 rounded-md hover:bg-iron-800/50 transition-colors cursor-pointer">
-							<input type="checkbox" checked={item.completed} class="mt-0.5 w-4 h-4 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
-							<div class="flex-1">
-								<p class="text-sm {item.completed ? 'text-smoke line-through' : 'text-ink'}">{item.title}</p>
-								<p class="stamp mt-1">due {new Date(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
-							</div>
+						<label class="flex items-baseline gap-4 py-3.5 border-b border-white/[0.06] cursor-pointer group">
+							<input type="checkbox" checked={item.completed} class="w-4 h-4 translate-y-0.5 rounded border-iron-600 bg-iron-800 accent-torch-400 cursor-pointer" />
+							<p class="text-base {item.completed ? 'text-smoke line-through' : 'text-ink'} group-hover:text-heat-amber transition-colors">{item.title}</p>
+							<span class="datum-label ml-auto shrink-0">due {new Date(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
 						</label>
 					{/each}
 				</div>
-			</Card>
+			</section>
 		</div>
 
-		<!-- Right -->
-		<div class="space-y-6">
-			<Card variant="inset">
-				<p class="stamp-torch mb-4">smith's counsel</p>
-				<div class="space-y-3">
+		<!-- Margin column -->
+		<aside class="space-y-12">
+			<section>
+				<div class="datum mb-6">
+					<span class="datum-label"><strong>04</strong> · smith's counsel</span>
+				</div>
+				<div class="space-y-5">
 					{#each insights as insight}
-						<div class="p-3 rounded-md border-l-2 bg-iron-800/40
-							{insight.tone === 'torch' ? 'border-torch-400' : insight.tone === 'cool' ? 'border-quench' : 'border-heat-straw'}">
-							<Badge variant={insight.tone} size="sm">{insight.kind}</Badge>
-							<p class="text-xs text-ink/80 mt-2 leading-relaxed">{insight.text}</p>
+						<div class="pl-4 border-l-2 {insight.tone === 'torch' ? 'border-torch-400/50' : insight.tone === 'cool' ? 'border-quench/50' : 'border-heat-straw/50'}">
+							<span class="datum-label">{insight.kind}</span>
+							<p class="text-sm text-ink/80 mt-1.5 leading-relaxed">{insight.text}</p>
 						</div>
 					{/each}
 				</div>
-			</Card>
+			</section>
 
-			<Card variant="plate" padding="sm">
-				<p class="stamp-torch mb-3">forge links</p>
+			<section>
+				<div class="datum mb-6">
+					<span class="datum-label"><strong>05</strong> · forge links</span>
+				</div>
 				{#each integrations as integration}
-					<div class="flex items-center gap-3 p-3 bg-iron-800/50 rounded-md">
-						<div class="w-8 h-8 rounded plate flex items-center justify-center text-torch-300">
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
-						</div>
+					<div class="flex items-baseline gap-3 py-3 border-b border-white/[0.06]">
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-medium text-ink truncate">{integration.name}</p>
-							<p class="stamp">synced {integration.lastSync}</p>
+							<p class="datum-label mt-0.5">synced {integration.lastSync} · linked</p>
 						</div>
-						<Badge variant="cool" size="sm" pulse>linked</Badge>
+						<span class="w-1.5 h-1.5 rounded-full bg-torch-400 animate-heat-pulse"></span>
 					</div>
 				{/each}
-				<Button variant="ghost" size="sm" class="w-full mt-3 justify-center">+ link a feed</Button>
-			</Card>
+				<Button variant="ghost" size="sm" class="mt-4">+ link a feed</Button>
+			</section>
 
-			<Card variant="plate" padding="sm">
-				<p class="stamp-torch mb-3">recent counsel</p>
-				<div class="space-y-2.5 max-h-60 overflow-y-auto">
+			<section>
+				<div class="datum mb-6">
+					<span class="datum-label"><strong>06</strong> · recent counsel</span>
+				</div>
+				<div class="space-y-3">
 					{#each aiConversations.slice(0, 3) as c}
-						<div class="flex {c.role === 'assistant' ? 'justify-start' : 'justify-end'}">
-							<div class="max-w-[85%] px-3 py-2 rounded-md text-xs leading-relaxed
-								{c.role === 'assistant' ? 'bg-iron-800/70 text-ink/90' : 'bg-torch-500/15 text-torch-200'}">
-								{c.message}
-							</div>
+						<div class="text-sm leading-relaxed {c.role === 'assistant' ? 'text-ink/80' : 'text-torch-200/90 pl-4 border-l border-torch-400/40'}">
+							{c.message}
 						</div>
 					{/each}
 				</div>
-				<Button variant="torch" size="sm" class="w-full mt-4" onclick={() => (showAIChat = true)}>Continue the counsel</Button>
-			</Card>
-		</div>
+				<Button variant="plate" size="sm" class="mt-5" onclick={() => (showAIChat = true)}>Continue the counsel</Button>
+			</section>
+		</aside>
 	</div>
 </div>
 
@@ -287,9 +274,9 @@
 			{#each aiConversations as c}
 				<div class="flex {c.role === 'assistant' ? 'justify-start' : 'justify-end'}">
 					<div class="max-w-[80%] px-4 py-3 rounded-md text-sm leading-relaxed
-						{c.role === 'assistant' ? 'bg-iron-800/70 text-ink' : 'bg-torch-500/15 text-torch-200'}">
+						{c.role === 'assistant' ? 'bg-white/[0.06] text-ink' : 'bg-torch-500/15 text-torch-200'}">
 						{c.message}
-						<p class="stamp mt-1.5">{new Date(c.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+						<p class="datum-label mt-1.5">{new Date(c.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
 					</div>
 				</div>
 			{/each}

@@ -56,3 +56,16 @@ export function heatLabel(progress: number): string {
 	if (progress >= 30) return 'warming';
 	return 'cold stock';
 }
+
+/** Number ticker — counts a figure up on mount. Usage: use:countup={75} */
+export function countup(node: HTMLElement, to: number) {
+	const dur = 900;
+	const start = performance.now();
+	function tick(t: number) {
+		const p = Math.min(1, (t - start) / dur);
+		node.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+		if (p < 1) requestAnimationFrame(tick);
+	}
+	const raf = requestAnimationFrame(tick);
+	return { destroy: () => cancelAnimationFrame(raf) };
+}
