@@ -129,9 +129,23 @@ Rules: one entry per month from ${startMonth} through ${dueMonth} inclusive; dat
 ${doneMonths} months are already struck — name entries for the remaining months only, continuing the count.
 For a monthly build+learn goal each title names a concrete project and a concrete skill:
 "Month N (Mon) — <project>: learn <skill>".
-Weight the picks: most of all make them genuinely interesting to build; then what is popular or seasonal
-that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January);
-lastly, loosely, what suits the owner given the other workpieces on the rack — do not force the fit.
+
+Projects: each month pick a fresh, specific project — the kind of thing you'd find in a trending GitHub
+repo or built around a newly released tool, model, API or gadget. Vary wildly across months: web apps,
+CLI toys, bots, generative art, hardware builds, data scrapes, games, local-AI hacks. No two months
+alike. Everything must be free to build or need only cheap hardware (Raspberry Pi, ESP32, Arduino,
+a $30 sensor — name it in the title when hardware is involved). Nothing requiring subscriptions,
+paid APIs, cloud credits, or expensive gear.
+
+Skills: the skill does NOT have to be about coding — it can be absolutely anything worth a month of
+practice: a language, lock picking, sourdough, cardistry, freediving breath-holds, Go (the game),
+soldering, astrophotography, juggling, chess openings, calligraphy, calisthenics moves. Match it to
+the project when that makes the pair better; otherwise pick whatever is most interesting that month.
+
+Weight the picks: most of all make them genuinely interesting; then what is popular or seasonal
+that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January,
+new tech releases that landed recently); lastly, loosely, what suits the owner given the other
+workpieces on the rack — do not force the fit.
 For any other goal, each title is a real checkpoint that month.`
 			},
 			{
@@ -139,7 +153,7 @@ For any other goal, each title is a real checkpoint that month.`
 				content: `Today is ${iso(Date.now())}.\n${brief(g)}\n\nOther workpieces on the rack:\n${others || 'none'}`
 			}
 		];
-		const raw = await reservoirChat(messages, { maxTokens: 1500, json: true, temperature: 0.6 });
+		const raw = await reservoirChat(messages, { maxTokens: 1500, json: true, temperature: 0.8 });
 		const plan = yearPlanSchema.parse(JSON.parse(raw));
 		const from = Date.now();
 		const to = g.dueDate ? parseDateEnd(g.dueDate) : Date.now() + 366 * DAY;
