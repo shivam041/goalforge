@@ -82,3 +82,15 @@ export function countup(node: HTMLElement, to: number) {
 	const raf = requestAnimationFrame(tick);
 	return { destroy: () => cancelAnimationFrame(raf) };
 }
+
+/** Category → accent — the band each workpiece pours from. */
+export const BAND_COLORS: Record<string, string> = {
+	finance: '#2f68c0',
+	health: '#f06423',
+	career: '#7b6bc9',
+	learning: '#d3ac4e',
+	creativity: '#3fa37a',
+	relationships: '#d95f8a',
+	personal: '#8d8776'
+};
+export const bandColor = (c: string) => BAND_COLORS[c] ?? BAND_COLORS.personal;

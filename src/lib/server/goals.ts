@@ -223,11 +223,11 @@ export function toggleMilestone(id: string): void {
 	if (done) stamp('milestone', m.title as string, `Struck on ${(g.title as string)}`, m.goal_id as string);
 }
 
-export function addMilestone(goalId: string, title: string, targetDate: string | null): void {
+export function addMilestone(goalId: string, title: string, targetDate: string | null, origin = 'manual'): void {
 	const { n } = db().prepare('SELECT COUNT(*) AS n FROM milestones WHERE goal_id=?').get(goalId) as { n: number };
 	db()
-		.prepare('INSERT INTO milestones (id,goal_id,title,completed,target_date,sort) VALUES (?,?,?,0,?,?)')
-		.run(uid(), goalId, title, targetDate, n);
+		.prepare('INSERT INTO milestones (id,goal_id,title,completed,target_date,sort,origin) VALUES (?,?,?,0,?,?,?)')
+		.run(uid(), goalId, title, targetDate, n, origin);
 	db().prepare('UPDATE goals SET updated_at=? WHERE id=?').run(nowIso(), goalId);
 }
 
@@ -237,10 +237,10 @@ export function toggleAction(id: string): void {
 	if (a) db().prepare('UPDATE goals SET updated_at=? WHERE id=?').run(nowIso(), a.goal_id);
 }
 
-export function addAction(goalId: string, title: string, dueDate: string | null): void {
+export function addAction(goalId: string, title: string, dueDate: string | null, origin = 'manual'): void {
 	db()
-		.prepare('INSERT INTO actions (id,goal_id,title,completed,due_date,created_at) VALUES (?,?,?,0,?,?)')
-		.run(uid(), goalId, title, dueDate, nowIso());
+		.prepare('INSERT INTO actions (id,goal_id,title,completed,due_date,created_at,origin) VALUES (?,?,?,0,?,?,?)')
+		.run(uid(), goalId, title, dueDate, nowIso(), origin);
 	db().prepare('UPDATE goals SET updated_at=? WHERE id=?').run(nowIso(), goalId);
 }
 
@@ -248,6 +248,111 @@ export function addCounsel(goalId: string, role: 'user' | 'assistant', message: 
 	db()
 		.prepare('INSERT INTO counsel (id,goal_id,role,message,created_at) VALUES (?,?,?,?,?)')
 		.run(uid(), goalId, role, message, nowIso());
+}
+
+// ---------- pour schedule (calendar) ----------
+
+export interface CalItem {
+	id: string;
+	date: string;
+	kind: 'milestone' | 'action' | 'quench' | 'strike';
+	title: string;
+	goalId: string;
+	goalTitle: string;
+	category: string;
+	done: boolean;
+	origin: string;
+}
+
+export function calendarItems(from: string, to: string): CalItem[] {
+	const items: CalItem[] = [];
+	const push = (
+		r: Row,
+		kind: CalItem['kind'],
+		title: string,
+		date: string,
+		done: boolean,
+		origin: string
+	) =>
+		items.push({
+			id: `${kind}-${r.id}`,
+			date,
+			kind,
+			title,
+			goalId: r.gid as string,
+			goalTitle: r.gtitle as string,
+			category: r.category as string,
+			done,
+			origin
+		});
+
+	(
+		db()
+			.prepare(
+				`SELECT m.id, m.title, m.target_date AS d, m.completed, m.origin,
+					g.id AS gid, g.title AS gtitle, g.category
+				FROM milestones m JOIN goals g ON g.id = m.goal_id
+				WHERE m.target_date IS NOT NULL AND m.target_date BETWEEN ? AND ?
+				  AND g.status != 'completed'`
+			)
+			.all(from, to) as Row[]
+	).forEach((r) => push(r, 'milestone', r.title as string, r.d as string, !!r.completed, (r.origin as string) || 'manual'));
+
+	(
+		db()
+			.prepare(
+				`SELECT a.id, a.title, a.due_date AS d, a.completed, a.origin,
+					g.id AS gid, g.title AS gtitle, g.category
+				FROM actions a JOIN goals g ON g.id = a.goal_id
+				WHERE a.due_date IS NOT NULL AND a.due_date BETWEEN ? AND ?
+				  AND g.status != 'completed'`
+			)
+			.all(from, to) as Row[]
+	).forEach((r) => push(r, 'action', r.title as string, r.d as string, !!r.completed, (r.origin as string) || 'manual'));
+
+	(
+		db()
+			.prepare(
+				`SELECT id, title, due_date AS d, id AS gid, title AS gtitle, category
+				FROM goals WHERE due_date IS NOT NULL AND due_date BETWEEN ? AND ?
+				  AND status != 'completed'`
+			)
+			.all(from, to) as Row[]
+	).forEach((r) => push(r, 'quench', `${r.title} — quench day`, r.d as string, false, 'manual'));
+
+	(
+		db()
+			.prepare(
+				`SELECT s.id, s.note, substr(s.created_at, 1, 10) AS d,
+					g.id AS gid, g.title AS gtitle, g.category
+				FROM strikes s JOIN goals g ON g.id = s.goal_id
+				WHERE substr(s.created_at, 1, 10) BETWEEN ? AND ?`
+			)
+			.all(from, to) as Row[]
+	).forEach((r) => push(r, 'strike', `Reading logged on ${r.gtitle}`, r.d as string, true, 'manual'));
+
+	return items.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Items-per-month counts for the year strip. */
+export function yearCounts(year: number): Record<string, number> {
+	const from = `${year}-01-01`;
+	const to = `${year}-12-31`;
+	const counts: Record<string, number> = {};
+	const bump = (d: string) => {
+		const m = d.slice(0, 7);
+		counts[m] = (counts[m] || 0) + 1;
+	};
+	(
+		db()
+			.prepare(
+				`SELECT target_date AS d FROM milestones WHERE target_date BETWEEN ? AND ?
+				UNION ALL SELECT due_date FROM actions WHERE due_date BETWEEN ? AND ?
+				UNION ALL SELECT due_date FROM goals WHERE due_date BETWEEN ? AND ?`
+			)
+			.all(from, to, from, to, from, to) as { d: string | null }[]
+	).forEach((r) => r.d && bump(r.d));
+	return counts;
 }
 
 // ---------- timeline ----------

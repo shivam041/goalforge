@@ -38,6 +38,7 @@ export interface Milestone {
 	completed: boolean;
 	targetDate: string | null;
 	completedAt: string | null;
+	origin?: string;
 }
 
 export interface ActionItem {
@@ -45,6 +46,7 @@ export interface ActionItem {
 	title: string;
 	completed: boolean;
 	dueDate: string | null;
+	origin?: string;
 }
 
 export interface HistoryPoint {

@@ -25,6 +25,12 @@ export const NAV_ITEMS: NavItem[] = [
 		icon: 'M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5'
 	},
 	{
+		name: 'The Pour',
+		href: '/calendar',
+		command: 'pour',
+		icon: 'M5 5h14v14H5zM5 9h14M8 3v4M16 3v4'
+	},
+	{
 		name: 'Assay',
 		href: '/insights',
 		command: 'assay',

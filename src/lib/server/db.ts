@@ -89,6 +89,14 @@ function open(): Database.Database {
 		CREATE INDEX IF NOT EXISTS idx_counsel_goal ON counsel(goal_id, created_at);
 		CREATE INDEX IF NOT EXISTS idx_activity_date ON activity(created_at);
 	`);
+	// Additive columns — origin marks whether a row was laid down by hand or
+	// planned by the smith.
+	for (const table of ['actions', 'milestones']) {
+		const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+		if (!cols.some((c) => c.name === 'origin')) {
+			db.exec(`ALTER TABLE ${table} ADD COLUMN origin TEXT NOT NULL DEFAULT 'manual'`);
+		}
+	}
 	return db;
 }
 
@@ -142,96 +150,69 @@ function seed(d: Database.Database) {
 	const t = (iso: string) => `${iso}T12:00:00.000Z`;
 
 	d.transaction(() => {
-		// Goal 1 — Emergency Fund
+		// Shivam's 2027 corpus — goals stay generic enough to demo, but these
+		// are the real four. Strikes carry a single "opening reading"; nothing
+		// fabricated beyond it.
+		const now = nowIso();
+
 		const g1 = uid();
 		insGoal.run(
-			g1, 'Save $10,000 Emergency Fund',
-			'Build financial security with a fully-funded emergency fund',
-			'finance', 'active', 75, 7500, 10000, '$',
-			'2027-03-01', '2026-06-01', t('2026-06-01'), t('2026-11-30'), null
+			g1, 'Save $15,000', 'Build the full savings stack by year end',
+			'finance', 'active', 0, 0, 15000, '$',
+			'2027-12-31', '2026-12-02', now, now, null
 		);
-		[['Save $2,500', 1, '2026-08-01', t('2026-08-01')],
-		 ['Save $5,000', 1, '2026-10-01', t('2026-10-01')],
-		 ['Save $7,500', 1, '2026-11-30', t('2026-11-30')],
-		 ['Save $10,000', 0, '2027-03-01', null]
-		].forEach((m, i) => insMs.run(uid(), g1, m[0], m[1], m[2], m[3], i));
-		[['Set up automatic transfer of $400/month', 1, '2026-06-15'],
-		 ['Open high-yield savings account', 1, '2026-06-20'],
-		 ['Review and reduce monthly subscriptions', 1, '2026-07-01'],
-		 ['Increase savings to $450/month', 0, '2026-12-15'],
-		 ['Review progress and adjust if needed', 0, '2027-01-01']
-		].forEach((a) => insAct.run(uid(), g1, a[0], a[1], a[2], t('2026-06-01')));
-		insStrike.run(uid(), g1, 7500, 'opening reading', t('2026-11-30'));
-		stamp('goal-created', 'Emergency fund entered the fire', 'Started the journey to financial security', g1, t('2026-06-01'));
-		stamp('milestone', 'First savings strike', 'Saved the first $2,500', g1, t('2026-08-01'));
-		stamp('progress', 'Savings strike', 'Reached 75% of the emergency fund', g1, t('2026-11-30'));
+		[['Save $5,000', '2027-04-01'], ['Save $10,000', '2027-08-01'], ['Save $15,000', '2027-12-31']]
+			.forEach((m, i) => insMs.run(uid(), g1, m[0], 0, m[1], null, i));
+		[['Open or move to a high-yield savings account', '2026-12-10'],
+		 ['Set up automatic monthly transfer', '2026-12-15'],
+		 ['Audit subscriptions and cut recurring spend', '2026-12-20']]
+			.forEach((a) => insAct.run(uid(), g1, a[0], 0, a[1], now));
+		insStrike.run(uid(), g1, 0, 'opening reading', now);
+		stamp('goal-created', 'The $15,000 stack entered the fire', 'Full savings target marked', g1, now);
 
-		// Goal 2 — Marathon
 		const g2 = uid();
 		insGoal.run(
-			g2, 'Run Marathon', 'Complete first full marathon in under 4 hours',
-			'health', 'active', 45, 45, 100, '%',
-			'2027-05-15', '2026-08-15', t('2026-08-15'), t('2026-11-29'), null
+			g2, 'Run a half marathon', 'Build up to 21.1km and race it',
+			'health', 'active', 0, 0, 100, '%',
+			'2027-10-15', '2026-12-02', now, now, null
 		);
-		[['Run a 10K comfortably', 1, '2026-09-20', t('2026-09-20')],
-		 ['Half marathon distance', 1, '2026-11-02', t('2026-11-02')],
-		 ['20-mile long run', 0, '2026-12-05', null],
-		 ['Race day — sub 4 hours', 0, '2027-05-15', null]
-		].forEach((m, i) => insMs.run(uid(), g2, m[0], m[1], m[2], m[3], i));
-		[['Buy proper running shoes', 1, '2026-08-20'],
-		 ['Follow the weekly plan — 4 runs', 0, '2026-12-07']
-		].forEach((a) => insAct.run(uid(), g2, a[0], a[1], a[2], t('2026-08-15')));
-		insStrike.run(uid(), g2, 45, 'opening reading', t('2026-11-29'));
-		stamp('goal-created', 'Marathon heat ignited', 'Sub-4-hour target set', g2, t('2026-08-15'));
+		[['Run 5K comfortably', '2027-02-01'], ['Run 10K', '2027-04-15'], ['15K long run', '2027-07-01'], ['Race day — 21.1km', '2027-10-15']]
+			.forEach((m, i) => insMs.run(uid(), g2, m[0], 0, m[1], null, i));
+		[['Get fitted for running shoes', '2026-12-15'], ['Run 3 times this week — easy pace', '2026-12-08']]
+			.forEach((a) => insAct.run(uid(), g2, a[0], 0, a[1], now));
+		insStrike.run(uid(), g2, 0, 'opening reading', now);
+		stamp('goal-created', 'Half marathon heat ignited', 'Race window: fall 2027', g2, now);
 
-		// Goal 3 — Spanish (going cold)
 		const g3 = uid();
 		insGoal.run(
-			g3, 'Learn Spanish', 'Achieve conversational fluency in Spanish',
-			'learning', 'active', 30, 30, 100, '%',
-			'2027-06-30', '2026-07-01', t('2026-07-01'), t('2026-11-25'), null
+			g3, 'Ship a project and master a skill every month',
+			'Twelve builds, twelve skills — one of each per month through 2027',
+			'career', 'active', 0, 0, 12, 'months',
+			'2027-12-31', '2026-12-02', now, now, null
 		);
-		[['Finish unit 5', 0, '2026-12-15', null],
-		 ['Hold a 10-minute conversation', 0, '2027-03-01', null]
-		].forEach((m, i) => insMs.run(uid(), g3, m[0], m[1], m[2], m[3], i));
-		[['Daily 15-minute practice block', 0, '2026-12-06']
-		].forEach((a) => insAct.run(uid(), g3, a[0], a[1], a[2], t('2026-07-01')));
-		insStrike.run(uid(), g3, 30, 'opening reading', t('2026-11-25'));
-		stamp('goal-created', 'Spanish entered the fire', 'Conversational fluency target', g3, t('2026-07-01'));
+		for (let m = 1; m <= 12; m++) {
+			insMs.run(uid(), g3, `Month ${m} — one build shipped, one skill learned`, 0, `2027-${String(m).padStart(2, '0')}-28`, null, m - 1);
+		}
+		[['Choose the month-1 skill', '2026-12-05'], ['Scope the month-1 project', '2026-12-08']]
+			.forEach((a) => insAct.run(uid(), g3, a[0], 0, a[1], now));
+		insStrike.run(uid(), g3, 0, 'opening reading', now);
+		stamp('goal-created', 'The monthly forge cadence is set', '12 builds, 12 skills', g3, now);
 
-		// Goal 4 — Side Project
 		const g4 = uid();
 		insGoal.run(
-			g4, 'Launch Side Project', 'Build and ship a SaaS product',
-			'career', 'active', 60, 60, 100, '%',
-			'2027-04-01', '2026-05-01', t('2026-05-01'), t('2026-11-28'), null
+			g4, 'Grow Instagram — photography & video',
+			'Become a good photographer and videographer; grow the account through consistent posting',
+			'creativity', 'active', 0, 0, 1000, 'followers',
+			'2027-12-31', '2026-12-02', now, now, null
 		);
-		[['Beta launch', 1, '2026-09-15', t('2026-09-15')],
-		 ['First paying user', 0, '2027-02-01', null]
-		].forEach((m, i) => insMs.run(uid(), g4, m[0], m[1], m[2], m[3], i));
-		insStrike.run(uid(), g4, 60, 'opening reading', t('2026-11-28'));
-		stamp('goal-created', 'Side project ignited', 'SaaS workpiece on the bench', g4, t('2026-05-01'));
-		stamp('milestone', 'Side project launch', 'Beta launch of the SaaS workpiece', g4, t('2026-09-15'));
-
-		// Goal 5 — Read 24 Books (paused)
-		const g5 = uid();
-		insGoal.run(
-			g5, 'Read 24 Books', 'Read 2 books per month throughout the year',
-			'learning', 'paused', 20, 5, 24, 'books',
-			'2027-12-31', '2026-01-01', t('2026-01-01'), t('2026-11-20'), null
-		);
-		insStrike.run(uid(), g5, 5, 'opening reading', t('2026-11-20'));
-		stamp('goal-created', 'Reading stack racked', '2 books a month', g5, t('2026-01-01'));
-
-		// Goal 6 — Get Fit (quenched)
-		const g6 = uid();
-		insGoal.run(
-			g6, 'Get Fit', 'Reach target weight and body composition',
-			'health', 'completed', 100, 100, 100, '%',
-			'2026-10-01', '2026-01-15', t('2026-01-15'), t('2026-10-01'), t('2026-10-01')
-		);
-		stamp('goal-created', 'Get Fit ignited', 'Target weight and composition', g6, t('2026-01-15'));
-		stamp('completion', 'Get Fit — quenched', 'Reached target weight and body composition', g6, t('2026-10-01'));
+		[['First 100 followers', '2027-03-01'], ['500 followers', '2027-07-01'], ['1,000 followers', '2027-12-31']]
+			.forEach((m, i) => insMs.run(uid(), g4, m[0], 0, m[1], null, i));
+		[['Define content pillars — photo vs video split', '2026-12-06'],
+		 ['Audit 5 accounts worth emulating', '2026-12-10'],
+		 ['Post 3 times this week — 2 reels, 1 carousel', '2026-12-08']]
+			.forEach((a) => insAct.run(uid(), g4, a[0], 0, a[1], now));
+		insStrike.run(uid(), g4, 0, 'opening reading', now);
+		stamp('goal-created', 'Instagram workpiece on the bench', 'Follower count logged as strikes', g4, now);
 
 		d.prepare("INSERT INTO meta (key, value) VALUES ('seeded', '1')").run();
 	})();
