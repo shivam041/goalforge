@@ -199,10 +199,10 @@ function seed(d: Database.Database) {
 			'Raspberry Pi Pico retro digital stopwatch ($9 board): learn conversational phrases in a new language',
 			'Browser-based HTML5 canvas particle fountain toy: learn photography composition',
 			'Local SQLite personal expense tracker web app: learn personal-finance and investing literacy',
-			'Open-source CLI password generator and strength evaluator: learn touch typing at 90wpm',
+			'Open-source CLI password generator and strength evaluator: learn negotiation fundamentals',
 			'Hacktoberfest local issue tracker dashboard with filters: learn public speaking',
 			'Zero-dependency HTML5 periodic table explorer: learn basic first aid and CPR',
-			'Advent of Code interactive snowflake fractal visualizer: learn reading sheet music'
+			'Advent of Code interactive snowflake fractal visualizer: learn video editing'
 		];
 		monthPicks.forEach((pick, i) => {
 			insMs.run(uid(), g3, `Month ${i + 1} — ${pick}`, 0, `2027-${String(i + 1).padStart(2, '0')}-28`, null, i);
