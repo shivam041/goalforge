@@ -18,12 +18,12 @@
 		children
 	}: Props = $props();
 
-	const sizeClasses = {
+	const sizeClasses = $derived({
 		sm: 'max-w-md',
 		md: 'max-w-lg',
 		lg: 'max-w-2xl',
 		xl: 'max-w-4xl'
-	};
+	}[size]);
 
 	function handleClose() {
 		open = false;
@@ -47,26 +47,30 @@
 
 {#if open}
 	<div 
-		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
 		transition:fade={{ duration: 200 }}
 		onclick={handleBackdropClick}
 		role="dialog"
 		aria-modal="true"
+		tabindex="-1"
 	>
 		<div 
-			class="glass-strong w-full {sizeClasses[size]} rounded-2xl shadow-2xl overflow-hidden"
+			class="terminal-card-elevated w-full {sizeClasses} overflow-hidden animate-scale-in"
 			transition:scale={{ duration: 200, start: 0.95 }}
 		>
 			{#if title}
-				<div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-					<h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-						{title}
-					</h3>
+				<div class="terminal-chrome">
+					<div class="terminal-dot bg-danger-500"></div>
+					<div class="terminal-dot bg-warning-500"></div>
+					<div class="terminal-dot bg-success-500"></div>
+					<span class="text-xs font-mono text-gray-500 ml-2">{title.toLowerCase().replace(/\s+/g, '_')}.modal</span>
+					<div class="flex-1"></div>
 					<button
 						onclick={handleClose}
-						class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+						class="text-gray-500 hover:text-neon-400 transition-colors p-1 rounded hover:bg-dark-bg-primary"
+						aria-label="Close modal"
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 						</svg>
 					</button>

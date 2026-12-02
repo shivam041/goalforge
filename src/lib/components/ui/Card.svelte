@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 
-	type Variant = 'glass' | 'flat' | 'elevated' | 'gradient';
+	type Variant = 'terminal' | 'elevated' | 'minimal';
 
 	interface Props {
 		variant?: Variant;
@@ -12,25 +12,30 @@
 	}
 
 	let {
-		variant = 'glass',
+		variant = 'terminal',
 		hoverable = false,
 		class: className = '',
 		onclick,
 		children
 	}: Props = $props();
 
-	const variantClasses = {
-		glass: 'glass shadow-lg',
-		flat: 'card-flat',
-		elevated: 'bg-white dark:bg-gray-800 shadow-xl',
-		gradient: 'gradient-primary text-white'
-	};
+	const variantClasses = $derived({
+		terminal: 'terminal-card',
+		elevated: 'terminal-card-elevated',
+		minimal: 'bg-dark-bg-secondary/50 border border-gray-800/50 rounded-lg p-6'
+	}[variant]);
 
-	const hoverClasses = hoverable ? 'hover:scale-[1.02] hover:shadow-2xl cursor-pointer' : '';
+	const hoverClasses = $derived(hoverable ? 'hover-glow hover:border-neon-400/30 cursor-pointer transition-all duration-300' : '');
 	
-	const classes = `rounded-2xl p-6 transition-all duration-300 ${variantClasses[variant]} ${hoverClasses} ${className}`;
+	const classes = $derived(`${variantClasses} ${hoverClasses} ${className}`);
 </script>
 
-<div class={classes} onclick={onclick} role={onclick ? 'button' : undefined} tabindex={onclick ? 0 : undefined}>
-	{@render children()}
-</div>
+{#if onclick}
+	<button class={classes} onclick={onclick} type="button">
+		{@render children()}
+	</button>
+{:else}
+	<div class={classes}>
+		{@render children()}
+	</div>
+{/if}

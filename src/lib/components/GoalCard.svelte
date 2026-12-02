@@ -22,11 +22,11 @@
 	let { goal, onclick }: Props = $props();
 
 	const statusVariant = $derived({
-		active: 'primary',
+		active: 'neon',
 		paused: 'secondary',
 		completed: 'success',
 		'at-risk': 'danger'
-	}[goal.status] as 'primary' | 'secondary' | 'success' | 'danger');
+	}[goal.status] as 'neon' | 'secondary' | 'success' | 'danger');
 
 	const categoryIcons: Record<string, string> = {
 		health: '💪',
@@ -45,30 +45,41 @@
 		const diff = date.getTime() - now.getTime();
 		const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
 		
-		if (days < 0) return 'Overdue';
-		if (days === 0) return 'Today';
-		if (days === 1) return 'Tomorrow';
-		if (days < 7) return `${days} days`;
-		if (days < 30) return `${Math.ceil(days / 7)} weeks`;
-		return `${Math.ceil(days / 30)} months`;
+		if (days < 0) return 'overdue';
+		if (days === 0) return 'today';
+		if (days === 1) return '1d';
+		if (days < 7) return `${days}d`;
+		if (days < 30) return `${Math.ceil(days / 7)}w`;
+		return `${Math.ceil(days / 30)}mo`;
 	}
 </script>
 
-<Card variant="glass" hoverable={true} {onclick} class="group">
+<Card variant="terminal" hoverable={true} onclick={onclick} class="group relative overflow-hidden">
+	<!-- Scan line effect -->
+	<div class="scan-line animate-scan"></div>
+	
 	<div class="space-y-4">
+		<!-- Terminal header -->
+		<div class="terminal-header">
+			<div class="terminal-dot bg-danger-500"></div>
+			<div class="terminal-dot bg-warning-500"></div>
+			<div class="terminal-dot bg-success-500"></div>
+			<span class="ml-auto">{goal.category}.goal</span>
+		</div>
+
 		<!-- Header -->
 		<div class="flex items-start justify-between gap-4">
 			<div class="flex-1 min-w-0">
 				<div class="flex items-center gap-2 mb-2">
 					<span class="text-2xl">{categoryIcons[goal.category] || '🎯'}</span>
-					<Badge variant={statusVariant} size="sm">
+					<Badge variant={statusVariant} size="sm" pulse={goal.status === 'active'}>
 						{goal.status}
 					</Badge>
 				</div>
-				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-1 truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+				<h3 class="text-lg font-semibold text-gray-100 mb-1 truncate group-hover:text-neon-400 transition-colors font-mono">
 					{goal.title}
 				</h3>
-				<p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+				<p class="text-sm text-gray-400 line-clamp-2 font-mono">
 					{goal.description}
 				</p>
 			</div>
@@ -82,25 +93,26 @@
 							cy="32"
 							r="28"
 							stroke="currentColor"
-							stroke-width="4"
+							stroke-width="3"
 							fill="none"
-							class="text-gray-200 dark:text-gray-700"
+							class="text-dark-bg-tertiary"
 						/>
 						<circle
 							cx="32"
 							cy="32"
 							r="28"
 							stroke="currentColor"
-							stroke-width="4"
+							stroke-width="3"
 							fill="none"
 							stroke-dasharray="{2 * Math.PI * 28}"
 							stroke-dashoffset="{2 * Math.PI * 28 * (1 - goal.progress / 100)}"
-							class="text-primary-600 transition-all duration-500"
+							class="text-neon-400 transition-all duration-500"
 							stroke-linecap="round"
+							style="filter: drop-shadow(0 0 5px rgba(94, 255, 0, 0.5));"
 						/>
 					</svg>
 					<div class="absolute inset-0 flex items-center justify-center">
-						<span class="text-sm font-semibold text-gray-900 dark:text-white">
+						<span class="text-sm font-bold text-neon-400 font-mono">
 							{Math.round(goal.progress)}%
 						</span>
 					</div>
@@ -111,16 +123,16 @@
 		<!-- Progress Bar -->
 		<ProgressBar 
 			value={goal.progress} 
-			variant={goal.progress > 75 ? 'success' : goal.progress > 25 ? 'primary' : 'danger'}
-			animated={true}
+			variant={goal.progress > 75 ? 'success' : goal.progress > 25 ? 'neon' : 'danger'}
+			glow={true}
 		/>
 
 		<!-- Footer -->
-		<div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+		<div class="flex items-center justify-between text-xs font-mono text-gray-500">
 			{#if goal.dueDate}
 				<div class="flex items-center gap-1">
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+					<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
 					</svg>
 					<span>{formatDate(goal.dueDate)}</span>
 				</div>
@@ -128,10 +140,8 @@
 			
 			{#if goal.lastUpdate}
 				<div class="flex items-center gap-1">
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-					</svg>
-					<span>Updated {formatDate(goal.lastUpdate)}</span>
+					<div class="w-1.5 h-1.5 rounded-full bg-neon-400 animate-pulse"></div>
+					<span>updated {formatDate(goal.lastUpdate)}</span>
 				</div>
 			{/if}
 		</div>

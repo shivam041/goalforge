@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 
-	type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
+	type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger';
 	type Size = 'sm' | 'md' | 'lg';
 
 	interface Props {
@@ -28,21 +28,21 @@
 
 	const baseClasses = 'btn relative overflow-hidden group';
 	
-	const variantClasses = {
+	const variantClasses = $derived({
 		primary: 'btn-primary',
 		secondary: 'btn-secondary',
 		ghost: 'btn-ghost',
-		danger: 'bg-danger-600 hover:bg-danger-700 text-white shadow-lg shadow-danger-500/30',
-		success: 'bg-success-600 hover:bg-success-700 text-white shadow-lg shadow-success-500/30'
-	};
+		outline: 'btn-outline',
+		danger: 'bg-danger-500/20 hover:bg-danger-500/30 text-danger-400 border border-danger-500/50 hover:border-danger-500'
+	}[variant]);
 
-	const sizeClasses = {
+	const sizeClasses = $derived({
 		sm: 'px-3 py-1.5 text-sm',
-		md: 'px-4 py-2.5 text-base',
-		lg: 'px-6 py-3 text-lg'
-	};
+		md: 'px-4 py-2.5 text-sm',
+		lg: 'px-6 py-3 text-base'
+	}[size]);
 
-	const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+	const classes = $derived(`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`);
 </script>
 
 <button 
@@ -64,9 +64,4 @@
 	{:else}
 		{@render children()}
 	{/if}
-	
-	<!-- Ripple effect -->
-	<span class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity">
-		<span class="absolute inset-0 bg-white/10 rounded-lg transform scale-0 group-active:scale-100 transition-transform origin-center"></span>
-	</span>
 </button>

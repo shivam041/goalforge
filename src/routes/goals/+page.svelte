@@ -92,104 +92,90 @@
 	});
 </script>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-	<!-- Header -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 page-transition">
+	<div class="terminal-header">
+		<div class="terminal-dot bg-danger-500"></div>
+		<div class="terminal-dot bg-warning-500"></div>
+		<div class="terminal-dot bg-success-500"></div>
+		<span class="ml-2">goals.list</span>
+		<span class="ml-auto text-neon-400">$ ls -la ~/goals/</span>
+	</div>
+
 	<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
 		<div>
-			<h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Your Goals</h1>
-			<p class="text-gray-600 dark:text-gray-400">Track and manage all your life goals</p>
+			<h1 class="text-4xl font-bold text-gray-100 mb-2 font-mono">> goals.query()</h1>
+			<p class="text-gray-400 font-mono text-sm">Found {filteredGoals.length} items • Updated 2m ago</p>
 		</div>
 		<Button variant="primary">
 			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
 			</svg>
-			New Goal
+			<span class="font-mono">create --new</span>
 		</Button>
 	</div>
 
-	<!-- Filters -->
-	<Card variant="glass" class="!p-4">
+	<Card variant="terminal" class="!p-4">
 		<div class="space-y-4">
-			<!-- Search -->
 			<div class="relative">
 				<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-					<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
 					</svg>
 				</div>
 				<input
 					type="text"
 					bind:value={searchQuery}
-					placeholder="Search goals..."
-					class="input pl-10"
+					placeholder="grep -i 'query' goals/"
+					class="input pl-10 font-mono text-sm"
 				/>
 			</div>
 
-			<!-- Status Filters -->
 			<div class="flex flex-wrap gap-2">
-				<button
-					onclick={() => selectedFilter = 'all'}
-					class="px-4 py-2 rounded-lg text-sm font-medium transition-all {selectedFilter === 'all'
-						? 'bg-primary-600 text-white shadow-lg shadow-primary-500/30'
-						: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-					}"
-				>
-					All ({statusCounts.all})
-				</button>
-				<button
-					onclick={() => selectedFilter = 'active'}
-					class="px-4 py-2 rounded-lg text-sm font-medium transition-all {selectedFilter === 'active'
-						? 'bg-primary-600 text-white shadow-lg shadow-primary-500/30'
-						: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-					}"
-				>
-					Active ({statusCounts.active})
-				</button>
-				<button
-					onclick={() => selectedFilter = 'paused'}
-					class="px-4 py-2 rounded-lg text-sm font-medium transition-all {selectedFilter === 'paused'
-						? 'bg-primary-600 text-white shadow-lg shadow-primary-500/30'
-						: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-					}"
-				>
-					Paused ({statusCounts.paused})
-				</button>
-				<button
-					onclick={() => selectedFilter = 'completed'}
-					class="px-4 py-2 rounded-lg text-sm font-medium transition-all {selectedFilter === 'completed'
-						? 'bg-primary-600 text-white shadow-lg shadow-primary-500/30'
-						: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-					}"
-				>
-					Completed ({statusCounts.completed})
-				</button>
+				{#each [
+					{ key: 'all', label: 'all', count: statusCounts.all },
+					{ key: 'active', label: 'active', count: statusCounts.active },
+					{ key: 'paused', label: 'paused', count: statusCounts.paused },
+					{ key: 'completed', label: 'done', count: statusCounts.completed }
+				] as filter}
+					<button
+						onclick={() => selectedFilter = filter.key as typeof selectedFilter}
+						class="px-3 py-1.5 rounded-lg text-xs font-mono transition-all {selectedFilter === filter.key
+							? 'bg-neon-400 text-dark-bg-primary shadow-lg'
+							: 'bg-dark-bg-tertiary text-gray-400 hover:text-gray-100 hover:bg-dark-bg-elevated border border-gray-800'
+						}"
+					>
+						--{filter.label} ({filter.count})
+					</button>
+				{/each}
 			</div>
 
-			<!-- Category Filters -->
 			<div class="flex flex-wrap gap-2">
 				{#each categories as category}
 					<button
 						onclick={() => selectedCategory = category}
-						class="px-3 py-1.5 rounded-full text-xs font-medium transition-all capitalize {selectedCategory === category
-							? 'bg-accent-600 text-white'
-							: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+						class="px-2.5 py-1 rounded-full text-xs font-mono transition-all capitalize {selectedCategory === category
+							? 'bg-neon-400/20 text-neon-400 border border-neon-400/50'
+							: 'bg-dark-bg-tertiary text-gray-500 hover:text-gray-300 border border-gray-800'
 						}"
 					>
-						{category}
+						.{category}
 					</button>
 				{/each}
 			</div>
 		</div>
 	</Card>
 
-	<!-- Goals Grid -->
 	{#if filteredGoals.length === 0}
-		<Card variant="flat" class="text-center py-12">
-			<svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-			</svg>
-			<p class="text-gray-600 dark:text-gray-400 mb-4">No goals found matching your filters</p>
-			<Button variant="primary" size="sm">Create Your First Goal</Button>
+		<Card variant="elevated" class="text-center py-12">
+			<div class="code-block inline-block mb-4">
+				<pre class="text-xs">Error: No matching records found
+Query returned 0 results
+Try adjusting filters or search terms</pre>
+			</div>
+			<p class="text-gray-400 mb-4 font-mono text-sm">$ cat goals.db | grep "{searchQuery || selectedFilter}"</p>
+			<Button variant="primary" size="sm">
+				<span class="font-mono">touch new_goal.gf</span>
+			</Button>
 		</Card>
 	{:else}
 		<div class="grid md:grid-cols-2 gap-6">
@@ -201,22 +187,24 @@
 		</div>
 	{/if}
 
-	<!-- Goal Templates -->
 	<div class="mt-12">
-		<h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Goal Templates</h2>
-		<p class="text-gray-600 dark:text-gray-400 mb-6">Get started quickly with pre-built goal templates</p>
+		<div class="terminal-header mb-4">
+			<span class="text-neon-400">$ ls templates/</span>
+		</div>
 		
 		<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 			{#each [
-				{ name: 'Save Money', icon: '💰', category: 'finance' },
-				{ name: 'Get Fit', icon: '💪', category: 'health' },
-				{ name: 'Learn Skill', icon: '📚', category: 'learning' },
-				{ name: 'Side Project', icon: '🚀', category: 'career' },
+				{ name: 'save.money', icon: '💰', category: 'finance' },
+				{ name: 'get.fit', icon: '💪', category: 'health' },
+				{ name: 'learn.skill', icon: '📚', category: 'learning' },
+				{ name: 'side.project', icon: '🚀', category: 'career' },
 			] as template}
-				<Card variant="flat" hoverable={true} class="text-center cursor-pointer">
-					<div class="text-4xl mb-2">{template.icon}</div>
-					<h3 class="font-semibold text-gray-900 dark:text-white mb-1">{template.name}</h3>
-					<Badge variant="secondary" size="sm">{template.category}</Badge>
+				<Card variant="terminal" hoverable={true} class="text-center cursor-pointer group">
+					<div class="text-4xl mb-3 group-hover:scale-110 transition-transform">{template.icon}</div>
+					<h3 class="font-mono text-sm text-gray-100 mb-2">{template.name}</h3>
+					<Badge variant="secondary" size="sm">
+						.{template.category}
+					</Badge>
 				</Card>
 			{/each}
 		</div>

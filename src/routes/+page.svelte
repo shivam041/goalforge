@@ -7,19 +7,19 @@
 
 	// Mock data
 	const stats = [
-		{ label: 'Active Goals', value: '8', change: '+2', trend: 'up' },
-		{ label: 'Completed', value: '12', change: '+4', trend: 'up' },
-		{ label: 'On Track', value: '75%', change: '+5%', trend: 'up' },
-		{ label: 'Momentum', value: '92', change: '-3', trend: 'down' },
+		{ label: 'active_goals', value: '8', change: '+2', trend: 'up', command: 'ls -l goals/' },
+		{ label: 'completed', value: '12', change: '+4', trend: 'up', command: 'wc -l done.log' },
+		{ label: 'progress', value: '75%', change: '+5%', trend: 'up', command: 'calc avg' },
+		{ label: 'velocity', value: '92', change: '-3', trend: 'down', command: 'git diff HEAD~7' },
 	];
 
 	const lifeBalance = [
-		{ area: 'Health', score: 85, color: 'text-success-600' },
-		{ area: 'Finance', score: 72, color: 'text-primary-600' },
-		{ area: 'Career', score: 90, color: 'text-accent-600' },
-		{ area: 'Learning', score: 65, color: 'text-warning-600' },
-		{ area: 'Creativity', score: 45, color: 'text-danger-600' },
-		{ area: 'Relationships', score: 78, color: 'text-pink-600' },
+		{ area: 'Health', score: 85, color: 'text-neon-400' },
+		{ area: 'Finance', score: 72, color: 'text-cyan-400' },
+		{ area: 'Career', score: 90, color: 'text-purple-400' },
+		{ area: 'Learning', score: 65, color: 'text-warning-400' },
+		{ area: 'Creativity', score: 45, color: 'text-danger-400' },
+		{ area: 'Relationships', score: 78, color: 'text-success-400' },
 	];
 
 	const activeGoals = [
@@ -55,68 +55,71 @@
 		},
 	];
 
-	const upcomingMilestones = [
-		{ title: 'Marathon training: 20-mile long run', date: '2026-12-05', goal: 'Run Marathon' },
-		{ title: 'Reach $7,500 savings', date: '2026-12-10', goal: 'Emergency Fund' },
-		{ title: 'Spanish: Complete Unit 5', date: '2026-12-15', goal: 'Learn Spanish' },
-	];
-
 	const recommendations = [
 		{
-			type: 'insight',
-			title: 'You\'re crushing your fitness goals! 🎉',
-			message: 'Your running consistency is up 40% this month. Keep it up!',
+			type: 'success',
+			icon: '✓',
+			title: 'Crushing fitness goals',
+			message: 'Running consistency +40% this month',
 			variant: 'success' as const
 		},
 		{
-			type: 'suggestion',
-			title: 'Consider adding a creativity goal',
-			message: 'Your life balance shows creativity could use attention. How about a side project?',
-			variant: 'primary' as const
+			type: 'info',
+			icon: '◆',
+			title: 'Consider creativity goal',
+			message: 'Life balance suggests adding artistic pursuit',
+			variant: 'cyan' as const
 		},
 		{
 			type: 'warning',
-			title: 'Spanish learning is falling behind',
-			message: 'You haven\'t practiced in 7 days. Want to adjust your schedule?',
+			icon: '!',
+			title: 'Spanish learning behind',
+			message: 'No practice in 7 days. Adjust schedule?',
 			variant: 'warning' as const
 		},
 	];
 
-	function getMaxScore(scores: typeof lifeBalance) {
-		return Math.max(...scores.map(s => s.score));
-	}
-
-	const maxScore = $derived(getMaxScore(lifeBalance));
+	const maxScore = $derived(Math.max(...lifeBalance.map(s => s.score)));
 </script>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-	<!-- Welcome Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 page-transition">
+	<!-- Terminal Header -->
 	<div class="animate-fade-in">
-		<h1 class="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-2">
-			Welcome back, <span class="text-gradient">John</span>! 👋
+		<div class="terminal-header mb-4">
+			<div class="terminal-dot bg-danger-500"></div>
+			<div class="terminal-dot bg-warning-500"></div>
+			<div class="terminal-dot bg-success-500"></div>
+			<span class="ml-2">dashboard.gf</span>
+			<span class="ml-auto text-neon-400">user@goalforge</span>
+		</div>
+		<div class="mb-2">
+			<span class="text-gray-500 font-mono text-sm">$ ./display</span>
+			<span class="text-neon-400 font-mono text-sm ml-2 cursor-blink"></span>
+		</div>
+		<h1 class="text-4xl sm:text-5xl font-bold text-gray-100 mb-2 font-mono">
+			> Welcome, <span class="text-gradient-neon">john_doe</span>
 		</h1>
-		<p class="text-lg text-gray-600 dark:text-gray-400">
-			Here's your life at a glance
+		<p class="text-gray-400 font-mono text-sm">
+			Status: online • Last sync: 2m ago • Goals active: 8
 		</p>
 	</div>
 
 	<!-- Stats Grid -->
 	<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up">
 		{#each stats as stat}
-			<Card variant="glass">
-				<div class="space-y-2">
-					<p class="text-sm text-gray-600 dark:text-gray-400">{stat.label}</p>
+			<Card variant="terminal" class="group hover:border-neon-400/50 transition-all">
+				<div class="terminal-header">
+					<span class="text-neon-400">{stat.command}</span>
+				</div>
+				<div class="mt-3 space-y-2">
+					<p class="text-xs text-gray-500 font-mono">{stat.label}</p>
 					<div class="flex items-end justify-between">
-						<p class="text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-						<div class="flex items-center gap-1 text-sm {stat.trend === 'up' ? 'text-success-600' : 'text-danger-600'}">
+						<p class="text-3xl font-bold text-neon-400 font-mono mono-num">{stat.value}</p>
+						<div class="flex items-center gap-1 text-xs font-mono {stat.trend === 'up' ? 'text-success-400' : 'text-danger-400'}">
 							{#if stat.trend === 'up'}
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-								</svg>
+								<span>▲</span>
 							{:else}
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-								</svg>
+								<span>▼</span>
 							{/if}
 							<span>{stat.change}</span>
 						</div>
@@ -127,47 +130,44 @@
 	</div>
 
 	<!-- Main Content Grid -->
-	<div class="grid lg:grid-cols-3 gap-8">
-		<!-- Left Column: Goals & Milestones -->
+	<div class="grid lg:grid-cols-3 gap-6">
+		<!-- Left Column: Goals & AI -->
 		<div class="lg:col-span-2 space-y-6">
-			<!-- AI Recommendations -->
-			<div class="space-y-3">
-				{#each recommendations as rec}
-					<Card variant="flat" class="border-l-4 {rec.variant === 'success' ? 'border-success-500' : rec.variant === 'warning' ? 'border-warning-500' : 'border-primary-500'} !p-4 hover:scale-[1.01] transition-transform cursor-pointer">
-						<div class="flex items-start gap-3">
-							<div class="p-2 rounded-lg {rec.variant === 'success' ? 'bg-success-100 text-success-600 dark:bg-success-900/30' : rec.variant === 'warning' ? 'bg-warning-100 text-warning-600 dark:bg-warning-900/30' : 'bg-primary-100 text-primary-600 dark:bg-primary-900/30'}">
-								{#if rec.type === 'insight'}
-									<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-									</svg>
-								{:else if rec.type === 'warning'}
-									<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-									</svg>
-								{:else}
-									<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-									</svg>
-								{/if}
+			<!-- AI Insights Terminal -->
+			<Card variant="elevated" class="relative overflow-hidden">
+				<div class="terminal-chrome">
+					<div class="terminal-dot bg-danger-500"></div>
+					<div class="terminal-dot bg-warning-500"></div>
+					<div class="terminal-dot bg-success-500"></div>
+					<span class="text-xs font-mono text-gray-500 ml-2">ai_insights.log</span>
+				</div>
+				
+				<div class="p-4 space-y-3">
+					{#each recommendations as rec}
+						<div class="flex items-start gap-3 p-3 bg-dark-bg-primary rounded-lg border border-gray-800 hover:border-{rec.variant}-500/30 transition-colors group">
+							<div class="p-2 rounded bg-{rec.variant}-500/10 text-{rec.variant}-400 font-mono text-sm flex-shrink-0 group-hover:scale-110 transition-transform">
+								{rec.icon}
 							</div>
-							<div class="flex-1">
-								<h4 class="font-semibold text-gray-900 dark:text-white mb-1">{rec.title}</h4>
-								<p class="text-sm text-gray-600 dark:text-gray-400">{rec.message}</p>
+							<div class="flex-1 min-w-0">
+								<p class="text-sm font-semibold text-gray-100 font-mono mb-1">[{rec.type.toUpperCase()}] {rec.title}</p>
+								<p class="text-xs text-gray-400 font-mono">{rec.message}</p>
 							</div>
 						</div>
-					</Card>
-				{/each}
-			</div>
+					{/each}
+				</div>
+			</Card>
 
 			<!-- Active Goals -->
 			<div>
 				<div class="flex items-center justify-between mb-4">
-					<h2 class="text-2xl font-bold text-gray-900 dark:text-white">Active Goals</h2>
+					<h2 class="text-xl font-bold text-gray-100 font-mono flex items-center gap-2">
+						<span class="text-neon-400">></span> active_goals.list
+					</h2>
 					<Button variant="primary" size="sm">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
 						</svg>
-						New Goal
+						<span class="font-mono">new</span>
 					</Button>
 				</div>
 				<div class="space-y-4">
@@ -176,36 +176,17 @@
 					{/each}
 				</div>
 			</div>
-
-			<!-- Upcoming Milestones -->
-			<Card variant="glass">
-				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Upcoming Milestones</h3>
-				<div class="space-y-3">
-					{#each upcomingMilestones as milestone}
-						<div class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer">
-							<div class="p-2 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-lg">
-								<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-								</svg>
-							</div>
-							<div class="flex-1 min-w-0">
-								<p class="font-medium text-gray-900 dark:text-white">{milestone.title}</p>
-								<p class="text-sm text-gray-600 dark:text-gray-400">{milestone.goal}</p>
-							</div>
-							<Badge variant="secondary" size="sm">{milestone.date}</Badge>
-						</div>
-					{/each}
-				</div>
-			</Card>
 		</div>
 
 		<!-- Right Column: Life Balance & Quick Actions -->
 		<div class="space-y-6">
-			<!-- Life Balance -->
-			<Card variant="glass">
-				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Life Balance</h3>
+			<!-- Life Balance Radar -->
+			<Card variant="elevated">
+				<div class="terminal-header mb-4">
+					<span class="text-neon-400">./balance --chart</span>
+				</div>
 				
-				<!-- Radar Chart Visualization -->
+				<!-- Radar Chart -->
 				<div class="relative w-full aspect-square mb-6">
 					<svg viewBox="0 0 200 200" class="w-full h-full">
 						<!-- Background circles -->
@@ -215,7 +196,7 @@
 								fill="none"
 								stroke="currentColor"
 								stroke-width="1"
-								class="text-gray-200 dark:text-gray-700"
+								class="text-gray-800"
 							/>
 						{/each}
 						
@@ -228,7 +209,7 @@
 								y2={100 + 80 * Math.sin((i * Math.PI * 2) / 6 - Math.PI / 2)}
 								stroke="currentColor"
 								stroke-width="1"
-								class="text-gray-300 dark:text-gray-600"
+								class="text-gray-800"
 							/>
 						{/each}
 						
@@ -239,18 +220,19 @@
 								const angle = (i * Math.PI * 2) / 6 - Math.PI / 2;
 								return `${100 + radius * Math.cos(angle)},${100 + radius * Math.sin(angle)}`;
 							}).join(' ')}
-							fill="url(#gradient)"
-							fill-opacity="0.5"
-							stroke="url(#gradient)"
+							fill="url(#neonGradient)"
+							fill-opacity="0.3"
+							stroke="url(#neonGradient)"
 							stroke-width="2"
 							class="animate-scale-in"
+							style="filter: drop-shadow(0 0 10px rgba(94, 255, 0, 0.5));"
 						/>
 						
 						<!-- Gradient definition -->
 						<defs>
-							<linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-								<stop offset="0%" style="stop-color: rgb(14, 165, 233); stop-opacity: 1" />
-								<stop offset="100%" style="stop-color: rgb(217, 70, 239); stop-opacity: 1" />
+							<linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+								<stop offset="0%" style="stop-color: rgb(94, 255, 0); stop-opacity: 1" />
+								<stop offset="100%" style="stop-color: rgb(34, 211, 238); stop-opacity: 1" />
 							</linearGradient>
 						</defs>
 					</svg>
@@ -260,14 +242,15 @@
 				<div class="space-y-3">
 					{#each lifeBalance as area}
 						<div>
-							<div class="flex items-center justify-between mb-1 text-sm">
-								<span class="font-medium text-gray-700 dark:text-gray-300">{area.area}</span>
+							<div class="flex items-center justify-between mb-1 text-xs font-mono">
+								<span class="text-gray-400">{area.area.toLowerCase()}</span>
 								<span class="{area.color}">{area.score}%</span>
 							</div>
 							<ProgressBar 
 								value={area.score} 
-								variant={area.score > 70 ? 'success' : area.score > 40 ? 'primary' : 'danger'}
+								variant={area.score > 70 ? 'success' : area.score > 40 ? 'neon' : 'danger'}
 								size="sm"
+								glow={true}
 							/>
 						</div>
 					{/each}
@@ -275,60 +258,59 @@
 			</Card>
 
 			<!-- Quick Actions -->
-			<Card variant="glass">
-				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+			<Card variant="terminal">
+				<div class="terminal-header mb-4">
+					<span class="text-neon-400">./actions --quick</span>
+				</div>
 				<div class="space-y-2">
-					<Button variant="ghost" class="w-full justify-start">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<Button variant="ghost" class="w-full justify-start font-mono text-sm">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
 						</svg>
-						Add Goal
+						add_goal()
 					</Button>
-					<Button variant="ghost" class="w-full justify-start">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<Button variant="ghost" class="w-full justify-start font-mono text-sm">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
 						</svg>
-						Log Progress
+						log_progress()
 					</Button>
-					<Button variant="ghost" class="w-full justify-start">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<Button variant="ghost" class="w-full justify-start font-mono text-sm">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
 						</svg>
-						Get AI Insights
+						ai_insights()
 					</Button>
-					<Button variant="ghost" class="w-full justify-start">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<Button variant="ghost" class="w-full justify-start font-mono text-sm">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
 						</svg>
-						View Recommendations
+						recommendations()
 					</Button>
 				</div>
 			</Card>
 
-			<!-- Activity Feed -->
-			<Card variant="glass">
-				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
-				<div class="space-y-4">
-					<div class="flex items-start gap-3">
-						<div class="w-2 h-2 bg-success-500 rounded-full mt-2 animate-pulse"></div>
-						<div>
-							<p class="text-sm text-gray-900 dark:text-white font-medium">Logged workout</p>
-							<p class="text-xs text-gray-500">2 hours ago</p>
+			<!-- System Status -->
+			<Card variant="minimal" class="border border-gray-800/50">
+				<div class="space-y-2 text-xs font-mono">
+					<div class="flex items-center justify-between text-gray-500">
+						<span>sys.status</span>
+						<div class="flex items-center gap-2">
+							<div class="status-dot-active"></div>
+							<span class="text-neon-400">operational</span>
 						</div>
 					</div>
-					<div class="flex items-start gap-3">
-						<div class="w-2 h-2 bg-primary-500 rounded-full mt-2"></div>
-						<div>
-							<p class="text-sm text-gray-900 dark:text-white font-medium">Updated savings goal</p>
-							<p class="text-xs text-gray-500">1 day ago</p>
-						</div>
+					<div class="flex items-center justify-between text-gray-500">
+						<span>ai.engine</span>
+						<span class="text-cyan-400">processing</span>
 					</div>
-					<div class="flex items-start gap-3">
-						<div class="w-2 h-2 bg-accent-500 rounded-full mt-2"></div>
-						<div>
-							<p class="text-sm text-gray-900 dark:text-white font-medium">Completed milestone</p>
-							<p class="text-xs text-gray-500">2 days ago</p>
-						</div>
+					<div class="flex items-center justify-between text-gray-500">
+						<span>sync.cloud</span>
+						<span class="text-success-400">connected</span>
+					</div>
+					<div class="flex items-center justify-between text-gray-500">
+						<span>cache.local</span>
+						<span class="text-gray-400">72% used</span>
 					</div>
 				</div>
 			</Card>

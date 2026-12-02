@@ -11,10 +11,16 @@
 	<meta name="description" content="AI-powered life operating system to achieve your goals" />
 </svelte:head>
 
-<div class="min-h-screen bg-gradient-to-br from-gray-50 via-primary-50/20 to-accent-50/20 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
+<div class="min-h-screen bg-dark-bg-primary grid-pattern relative">
+	<!-- Ambient glow effect -->
+	<div class="fixed inset-0 pointer-events-none">
+		<div class="absolute top-0 left-1/4 w-96 h-96 bg-neon-400/5 rounded-full blur-3xl"></div>
+		<div class="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-400/5 rounded-full blur-3xl"></div>
+	</div>
+	
 	<Header />
 	
-	<main class="pb-20 md:pb-8">
+	<main class="relative pb-20 md:pb-8">
 		{@render children()}
 	</main>
 </div>
