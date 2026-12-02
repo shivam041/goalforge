@@ -118,6 +118,10 @@ export async function forgeYearPlan(goalId: string): Promise<{ source: 'smith' |
 	const doneMonths = g.milestones.filter((m) => m.completed).length;
 	const dueMonth = (g.dueDate || iso(Date.now() + 364 * DAY)).slice(0, 7);
 	const startMonth = g.startDate.slice(0, 7);
+	const previous = g.milestones
+		.filter((m) => !m.completed)
+		.map((m) => m.title)
+		.join('\n');
 
 	try {
 		const messages: ChatMsg[] = [
@@ -150,11 +154,13 @@ Weight the picks: most of all make them genuinely interesting; then what is popu
 that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January,
 new tech releases that landed recently); lastly, loosely, what suits the owner given the other
 workpieces on the rack — do not force the fit.
-For any other goal, each title is a real checkpoint that month.`
+For any other goal, each title is a real checkpoint that month.
+Previous suggestions for this workpiece are listed below — the owner asked for new ones,
+so every project AND every skill must be entirely different. No repeats, no near-variants.`
 			},
 			{
 				role: 'user',
-				content: `Today is ${iso(Date.now())}.\n${brief(g)}\n\nOther workpieces on the rack:\n${others || 'none'}`
+				content: `Today is ${iso(Date.now())}.\n${brief(g)}\n\nOther workpieces on the rack:\n${others || 'none'}\n\nPrevious suggestions (do not repeat):\n${previous || 'none'}`
 			}
 		];
 		const raw = await reservoirChat(messages, { maxTokens: 1500, json: true, temperature: 0.8 });
