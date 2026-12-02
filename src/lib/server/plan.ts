@@ -143,12 +143,17 @@ paid APIs, cloud credits, or expensive gear.
 
 Skills: the skill is a TALENT — a real-world ability you could demonstrate to another person at the
 end of the month, not a tech topic. It must NOT be a programming language, framework, protocol, API,
-or software concept — those are banned as skills (the project already exercises tech). Think:
-cardistry, juggling, lock picking, solving a Rubik's cube under 2 minutes, a magic trick, touch
-typing at 90wpm, a chess-opening repertoire, reading sheet music, a handstand, conversational
-phrases in a new language, morse code, identifying birds, a signature dish, sketching portraits,
-perfect free-throw form, memory-palace technique. The test: could you show it to a friend?
-"WebSockets" fails, "juggling" passes. Reachable to a showable level in one month.
+or software concept — those are banned as skills (the project already exercises tech).
+Skills must be USEFUL — something that pays off in daily life, health, money, or work — not novelty
+party tricks (no pen spinning, cardistry, cup stacking, coin rolls, whip cracking, dice tricks).
+Think: touch typing at 90wpm, speed reading, public speaking, negotiation, storytelling, basic first
+aid and CPR, knife skills and a signature dish, sketching and visual note-taking, photography
+composition, video editing, conversational phrases in a new language, memory-palace technique,
+meditation and breathwork, proper running form, strength and mobility fundamentals, sewing and
+mending, basic home repair, personal-finance and investing literacy, chess fundamentals,
+reading sheet music, a clean handstand. The test: could you show it to a friend, and would your
+life be slightly better for having it? "WebSockets" fails, "speed reading" passes.
+Reachable to a showable level in one month.
 
 Weight the picks: most of all make them genuinely interesting; then what is popular or seasonal
 that month (Hacktoberfest in October, Advent of Code in December, new-year habits in January,
